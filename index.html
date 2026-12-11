@@ -56,10 +56,23 @@
        ========================================================================== */
     #scrolly-stage {
       position: relative;
-      height: 360vh;
+      height: 260vh;
       width: 100%;
-      /* Fundo branco de estúdio para fundir perfeitamente com o vídeo sem bordas */
-      background-color: #FFFFFF;
+      /* Gradiente de estúdio que acompanha o tom off-white do vídeo sem degrau */
+      background: radial-gradient(circle at 50% 45%, #F8F8F8 0%, #F3F3F6 55%, #E9E9EE 100%);
+    }
+
+    /* Transição suave em gradiente do palco claro para a loja escura abaixo */
+    #scrolly-stage::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 110px;
+      pointer-events: none;
+      z-index: 25;
+      background: linear-gradient(180deg, rgba(233, 233, 238, 0) 0%, rgba(5, 5, 7, 0.35) 65%, #050507 100%);
     }
 
     .sticky-viewport {
@@ -69,7 +82,7 @@
       height: 100vh;
       height: 100dvh;
       overflow: hidden;
-      background-color: #FFFFFF;
+      background: radial-gradient(circle at 50% 48%, #F8F8F8 0%, #F4F4F6 54%, #EAEAEF 100%);
     }
 
     /* CAMADA 1 (z-index: 1): Vídeo sincronizado com o Scroll */
@@ -80,17 +93,24 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background-color: #FFFFFF;
+      padding-top: 28px;
+      background: radial-gradient(circle at 50% 48%, #F8F8F8 0%, #F4F4F6 54%, #EAEAEF 100%);
     }
 
     #scrolly-video {
-      width: 100%;
-      height: 100%;
+      width: auto;
+      height: auto;
+      max-width: min(76vw, 760px);
+      max-height: 64vh;
       object-fit: contain;
       display: block;
       pointer-events: none;
-      transform: translateZ(0);
+      transform: translate3d(0, 0, 0);
       will-change: transform;
+      filter: brightness(1.02) contrast(1.02);
+      /* Dissolve amplamente as bordas do vídeo no gradiente de estúdio */
+      -webkit-mask-image: radial-gradient(ellipse 84% 86% at 50% 50%, #000 66%, rgba(0, 0, 0, 0.55) 82%, transparent 100%);
+      mask-image: radial-gradient(ellipse 84% 86% at 50% 50%, #000 66%, rgba(0, 0, 0, 0.55) 82%, transparent 100%);
     }
 
     /* CAMADA 2 (z-index: 10): Camada de Blur clara no topo para leitura perfeita do Hero */
@@ -104,7 +124,7 @@
       z-index: 10;
       backdrop-filter: blur(14px) saturate(110%);
       -webkit-backdrop-filter: blur(14px) saturate(110%);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.68) 54%, rgba(255, 255, 255, 0) 100%);
+      background: linear-gradient(180deg, rgba(246, 246, 248, 0.94) 0%, rgba(246, 246, 248, 0.72) 54%, rgba(246, 246, 248, 0) 100%);
       mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 58%, rgba(0, 0, 0, 0) 100%);
       -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 58%, rgba(0, 0, 0, 0) 100%);
       will-change: opacity;
@@ -150,7 +170,7 @@
 
     .scrolly-chapter .chapter-card {
       pointer-events: auto;
-      background: rgba(255, 255, 255, 0.84);
+      background: rgba(250, 250, 252, 0.86);
       backdrop-filter: blur(22px) saturate(160%);
       -webkit-backdrop-filter: blur(22px) saturate(160%);
       border: 1px solid rgba(24, 24, 27, 0.08);
@@ -160,6 +180,13 @@
     /* Barra de progresso de Keyframes no rodapé do palco */
     .keyframe-pill {
       transition: all 0.3s ease;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .keyframe-pill:hover {
+      color: #18181B;
+      background: rgba(24, 24, 27, 0.05);
     }
 
     .keyframe-pill.active {
@@ -181,29 +208,63 @@
       box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.85);
     }
 
-    /* Responsividade Mobile */
-    @media (max-width: 640px) {
+    /* Responsividade Tablet & Mobile (Zero sobreposição entre vídeo, cards e keyframes) */
+    @media (max-width: 768px) {
       #scrolly-stage {
-        height: 280vh;
+        height: 220vh;
+      }
+      #scrolly-video-wrap {
+        padding-top: 0;
+        align-items: center;
+      }
+      #scrolly-video {
+        max-width: 82vw;
+        max-height: 40dvh;
       }
       #hero-step-0 {
-        padding-top: 82px;
+        padding-top: 76px;
       }
       #hero-top-blur {
-        height: 42vh;
+        height: 40vh;
         backdrop-filter: blur(10px);
         -webkit-backdrop-filter: blur(10px);
       }
       .scrolly-chapter {
         align-items: flex-end;
-        padding-bottom: 64px;
+        padding-bottom: 68px;
         justify-content: center !important;
       }
       .scrolly-chapter .chapter-card {
         width: 100%;
         max-width: 92vw;
-        padding: 1.15rem 1.25rem;
-        background: rgba(255, 255, 255, 0.90);
+        padding: 1rem 1.1rem;
+        border-radius: 1.35rem;
+        background: rgba(250, 250, 252, 0.94);
+      }
+      .scrolly-chapter .chapter-card h2 {
+        font-size: 1.2rem;
+        line-height: 1.2;
+        margin-top: 0.25rem;
+      }
+      .scrolly-chapter .chapter-card p {
+        font-size: 0.78rem;
+        line-height: 1.4;
+        margin-top: 0.4rem;
+      }
+      .scrolly-chapter .chapter-card .mt-5,
+      .scrolly-chapter .chapter-card .mt-6 {
+        margin-top: 0.75rem;
+        padding-top: 0.65rem;
+      }
+      #keyframe-bar {
+        bottom: 12px;
+        max-width: calc(100vw - 20px);
+        gap: 2px;
+        padding: 4px 6px;
+      }
+      #keyframe-bar .keyframe-pill {
+        padding: 4px 7px;
+        font-size: 9.5px;
       }
     }
   </style>
@@ -390,12 +451,12 @@
         </div>
       </div>
 
-      <!-- INDICADOR DISCRETO DE KEYFRAMES DO VÍDEO -->
-      <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/85 backdrop-blur-md border border-zinc-900/10 shadow-sm">
-        <span data-kf="0" class="keyframe-pill active px-2.5 py-1 rounded-full text-[10px] font-semibold text-zinc-500 border border-transparent">01 Design</span>
-        <span data-kf="1" class="keyframe-pill px-2.5 py-1 rounded-full text-[10px] font-semibold text-zinc-500 border border-transparent">02 Tela</span>
-        <span data-kf="2" class="keyframe-pill px-2.5 py-1 rounded-full text-[10px] font-semibold text-zinc-500 border border-transparent">03 A20 Pro</span>
-        <span data-kf="3" class="keyframe-pill px-2.5 py-1 rounded-full text-[10px] font-semibold text-zinc-500 border border-transparent">04 Câmeras</span>
+      <!-- INDICADOR DISCRETO DE KEYFRAMES DO VÍDEO (CLICÁVEL) -->
+      <div id="keyframe-bar" class="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-zinc-900/10 shadow-sm">
+        <button type="button" onclick="jumpToKeyframe(0)" data-kf="0" class="keyframe-pill active px-2.5 py-1 rounded-full text-[10px] font-semibold text-zinc-500 border border-transparent">01 Design</button>
+        <button type="button" onclick="jumpToKeyframe(1)" data-kf="1" class="keyframe-pill px-2.5 py-1 rounded-full text-[10px] font-semibold text-zinc-500 border border-transparent">02 Tela</button>
+        <button type="button" onclick="jumpToKeyframe(2)" data-kf="2" class="keyframe-pill px-2.5 py-1 rounded-full text-[10px] font-semibold text-zinc-500 border border-transparent">03 A20 Pro</button>
+        <button type="button" onclick="jumpToKeyframe(3)" data-kf="3" class="keyframe-pill px-2.5 py-1 rounded-full text-[10px] font-semibold text-zinc-500 border border-transparent">04 Câmeras</button>
       </div>
 
     </div>
@@ -722,7 +783,7 @@
   </aside>
 
   <!-- BOTÃO FLUTUANTE WHATSAPP -->
-  <a href="https://wa.me/5511999999999?text=Ol%C3%A1%20AURA!%20Vim%20pelo%20site%20e%20gostaria%20de%20atendimento." target="_blank" rel="noopener noreferrer" aria-label="Chamar no WhatsApp" class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black shadow-2xl shadow-emerald-500/30 transition-transform hover:scale-105 flex items-center justify-center">
+  <a id="floating-wa-btn" href="https://wa.me/5511999999999?text=Ol%C3%A1%20AURA!%20Vim%20pelo%20site%20e%20gostaria%20de%20atendimento." target="_blank" rel="noopener noreferrer" aria-label="Chamar no WhatsApp" class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black shadow-2xl shadow-emerald-500/30 transition-all duration-300 hover:scale-105 flex items-center justify-center">
     <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
       <path d="M20.52 3.48A11.86 11.86 0 0012.05 0C5.5 0 .16 5.33.16 11.89c0 2.1.55 4.14 1.59 5.95L0 24l6.33-1.66a11.86 11.86 0 005.72 1.46h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.43-8.42zm-8.47 18.3h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.84 9.84 0 01-1.51-5.25c0-5.44 4.43-9.87 9.88-9.87 2.64 0 5.12 1.03 6.98 2.9a9.82 9.82 0 012.89 6.98c0 5.45-4.43 9.88-9.84 9.88zm5.42-7.39c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
     </svg>
@@ -760,18 +821,27 @@
 
     function scrollToExplore(e) {
       e.preventDefault();
-      window.scrollTo({ top: window.innerHeight * 0.85, behavior: 'smooth' });
+      jumpToKeyframe(1);
+    }
+
+    function jumpToKeyframe(index) {
+      const stage = document.getElementById('scrolly-stage');
+      if (!stage) return;
+      const targets = [0, 0.30, 0.59, 0.86];
+      const pct = targets[index] ?? 0;
+      const maxScroll = Math.max(0, stage.offsetHeight - window.innerHeight);
+      const stageTop = stage.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({ top: stageTop + maxScroll * pct, behavior: 'smooth' });
     }
 
     /* ========================================================================
-       1. MOTOR DE SCROLLYTELLING POR VÍDEO + KEYFRAMES (APPLE-STYLE SCRUBBING)
+       1. MOTOR DE SCROLLYTELLING POR VÍDEO + KEYFRAMES (FLUIDEZ 60FPS)
        ======================================================================== */
     let scrollyVideo = null;
     let videoDuration = 0;
     let videoReady = false;
     let scrollProgress = 0;
     let targetVideoTime = 0;
-    let currentVideoTime = 0;
     let isHeroVisible = true;
     let scrollTicking = false;
 
@@ -779,6 +849,9 @@
       scrollyVideo = document.getElementById('scrolly-video');
       const fallback = document.getElementById('video-fallback');
       if (!scrollyVideo) return;
+
+      scrollyVideo.muted = true;
+      scrollyVideo.playsInline = true;
 
       const onReady = () => {
         if (scrollyVideo.duration && !isNaN(scrollyVideo.duration)) {
@@ -789,7 +862,7 @@
             fallback.classList.add('hidden');
             fallback.classList.remove('flex');
           }
-          // Garante exibição imediata do primeiro keyframe
+          // Garante exibição imediata do primeiro frame
           scrollyVideo.pause();
           updateScrollytelling();
         }
@@ -838,6 +911,9 @@
         const observer = new IntersectionObserver(
           (entries) => {
             isHeroVisible = entries[0].isIntersecting;
+            if (!isHeroVisible && scrollyVideo && !scrollyVideo.paused) {
+              scrollyVideo.pause();
+            }
           },
           { rootMargin: '120px 0px' }
         );
@@ -860,11 +936,11 @@
 
       // Mapeia o progresso do scroll (0..1) para o tempo exato do vídeo
       if (videoReady && videoDuration > 0) {
-        targetVideoTime = scrollProgress * Math.max(0.05, videoDuration - 0.04);
+        targetVideoTime = scrollProgress * Math.max(0.05, videoDuration - 0.06);
       }
 
-      // Keyframe 0: Hero inicial some suavemente nos primeiros 16% do scroll
-      const fadeEnd = 0.16;
+      // Keyframe 0: Hero inicial some suavemente nos primeiros 15% do scroll
+      const fadeEnd = 0.15;
       const heroFactor = Math.max(0, Math.min(1, 1 - scrollProgress / fadeEnd));
 
       const blurEl = document.getElementById('hero-top-blur');
@@ -886,19 +962,41 @@
       const ch2 = document.getElementById('scrolly-chapter-2');
       const ch3 = document.getElementById('scrolly-chapter-3');
 
-      const active1 = scrollProgress >= 0.20 && scrollProgress < 0.45;
-      const active2 = scrollProgress >= 0.48 && scrollProgress < 0.73;
+      const active1 = scrollProgress >= 0.18 && scrollProgress < 0.44;
+      const active2 = scrollProgress >= 0.47 && scrollProgress < 0.73;
       const active3 = scrollProgress >= 0.76 && scrollProgress <= 0.99;
 
       if (ch1) ch1.classList.toggle('active', active1);
       if (ch2) ch2.classList.toggle('active', active2);
       if (ch3) ch3.classList.toggle('active', active3);
 
-      // Atualiza os pills de Keyframe no rodapé do palco
+      // Atualiza os botões de Keyframe no rodapé do palco
       const activeKf = active3 ? 3 : active2 ? 2 : active1 ? 1 : 0;
       document.querySelectorAll('.keyframe-pill').forEach((pill) => {
         pill.classList.toggle('active', Number(pill.dataset.kf) === activeKf);
       });
+
+      // No mobile, move o vídeo suavemente para baixo no Hero e para a metade superior nos capítulos
+      // garantindo que o texto do Hero, os cartões e a barra de keyframes nunca se sobreponham
+      if (scrollyVideo) {
+        if (window.innerWidth <= 768) {
+          const t = Math.max(0, Math.min(1, scrollProgress / 0.18));
+          // De +11vh (abaixo do título Hero) para -15vh (acima do card do capítulo)
+          const shiftVh = 11 - t * 26;
+          scrollyVideo.style.transform = `translate3d(0, ${shiftVh.toFixed(2)}vh, 0)`;
+        } else {
+          scrollyVideo.style.transform = 'translate3d(0, 0, 0)';
+        }
+      }
+
+      // No mobile, oculta o botão flutuante do WhatsApp enquanto estiver no palco do vídeo
+      // para evitar sobreposição com os cartões e a barra de keyframes
+      const waBtn = document.getElementById('floating-wa-btn');
+      if (waBtn) {
+        const hideOnMobileStage = window.innerWidth <= 768 && scrollProgress < 0.98 && rect.bottom > 80;
+        waBtn.style.opacity = hideOnMobileStage ? '0' : '1';
+        waBtn.style.pointerEvents = hideOnMobileStage ? 'none' : 'auto';
+      }
     }
 
     function onScrollOptimized() {
@@ -911,20 +1009,54 @@
       }
     }
 
-    // Loop suave de interpolação dos quadros do vídeo conforme o scroll
+    // Motor híbrido: usa playbackRate dinâmico ao descer (60fps nativo na GPU, sem travar em keyframes do MP4)
+    // e seek suave ao subir a página
     function animateVideoScrub() {
       requestAnimationFrame(animateVideoScrub);
 
       if (!isHeroVisible || !videoReady || !scrollyVideo) return;
 
-      // Suavização (lerp) para evitar pulos bruscos no scroll do mouse
-      currentVideoTime += (targetVideoTime - currentVideoTime) * 0.14;
+      const now = scrollyVideo.currentTime || 0;
+      const diff = targetVideoTime - now;
 
-      if (!scrollyVideo.seeking && Math.abs(scrollyVideo.currentTime - currentVideoTime) > 0.018) {
-        try {
-          scrollyVideo.currentTime = currentVideoTime;
-        } catch (_) {
-          // Ignora se o buffer ainda estiver carregando
+      // 1. Descendo o scroll (para frente): reprodução nativa acelerada proporcional ao scroll
+      if (diff > 0.03) {
+        if (diff > 1.5) {
+          if (!scrollyVideo.seeking) {
+            scrollyVideo.pause();
+            try { scrollyVideo.currentTime = targetVideoTime; } catch (_) {}
+          }
+        } else {
+          const rate = Math.min(4.0, Math.max(0.35, diff * 6.5));
+          if (Math.abs(scrollyVideo.playbackRate - rate) > 0.08) {
+            try { scrollyVideo.playbackRate = rate; } catch (_) {}
+          }
+          if (scrollyVideo.paused) {
+            const p = scrollyVideo.play();
+            if (p && typeof p.catch === 'function') {
+              p.catch(() => {
+                if (!scrollyVideo.seeking) {
+                  try { scrollyVideo.currentTime = targetVideoTime; } catch (_) {}
+                }
+              });
+            }
+          }
+        }
+        return;
+      }
+
+      // 2. Chegou no ponto exato do scroll: pausa suavemente no frame
+      if (diff >= -0.03 && diff <= 0.03) {
+        if (!scrollyVideo.paused) scrollyVideo.pause();
+        return;
+      }
+
+      // 3. Subindo o scroll (para trás): retorna quadro a quadro sem travar a fila de decode
+      if (!scrollyVideo.paused) scrollyVideo.pause();
+      if (!scrollyVideo.seeking) {
+        const nextTime = Math.max(0, Math.min(videoDuration - 0.04, now + diff * 0.28));
+        if (Math.abs(nextTime - now) > 0.015) {
+          try { scrollyVideo.currentTime = nextTime; } catch (_) {}
         }
       }
     }
@@ -1502,6 +1634,7 @@
       updateScrollytelling();
 
       window.addEventListener('scroll', onScrollOptimized, { passive: true });
+      window.addEventListener('resize', updateScrollytelling, { passive: true });
 
       const mobileMenuBtn = document.getElementById('mobile-menu-btn');
       const mobileMenu = document.getElementById('mobile-menu');
