@@ -818,6 +818,8 @@
        ======================================================================== -->
   <script>
     const WHATSAPP_NUMBER = '5511999999999';
+    // Cole aqui a mesma URL (/exec) do Google Apps Script usada no admin.html para puxar o estoque ao vivo
+    const INVENTORY_API_URL = '';
 
     // Utilitário de formatação BRL
     const formatBRL = (value) =>
@@ -1155,7 +1157,7 @@
     /* ========================================================================
        3. DADOS E RENDERIZAÇÃO: SEMINOVOS CERTIFICADOS
        ======================================================================== */
-    const SEMINOVOS_DATA = [
+    let SEMINOVOS_DATA = [
       {
         id: 'sem-1',
         sku: 'AUR-16PM-256-01',
@@ -1247,6 +1249,31 @@
         imeiStatus: 'Anatel • Desbloqueado • iCloud Limpo'
       }
     ];
+
+    // Sincroniza o estoque ao vivo com a API segura (Google Sheets) sem expor a planilha
+    async function loadLiveInventory() {
+      if (!INVENTORY_API_URL) return;
+      try {
+        const res = await fetch(`${INVENTORY_API_URL}?action=public_inventory&_=${Date.now()}`);
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.items)) {
+          SEMINOVOS_DATA = data.items;
+
+          // Atualiza dinamicamente as opções do filtro de modelo com base no estoque vivo
+          const modelSelect = document.getElementById('filter-model');
+          if (modelSelect) {
+            const uniqueModels = [...new Set(SEMINOVOS_DATA.map((i) => i.model).filter(Boolean))];
+            modelSelect.innerHTML =
+              '<option value="all">Todos os modelos</option>' +
+              uniqueModels.map((m) => `<option value="${m}">iPhone ${m}</option>`).join('');
+          }
+
+          renderSeminovos();
+        }
+      } catch (_) {
+        // Em caso de falha temporária de rede, mantém o estoque padrão sem quebrar a página
+      }
+    }
 
     const LAUDO_30_PONTOS = [
       'Tela Original Apple (True Tone ativo)',
@@ -1774,6 +1801,7 @@
       if (bagCheckoutBtn) bagCheckoutBtn.addEventListener('click', checkoutBagWhatsApp);
 
       renderSeminovos();
+      loadLiveInventory();
       updateTradeIn();
       renderLacrados();
       renderBag();
