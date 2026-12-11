@@ -797,6 +797,17 @@
       </div>
     </div>
   </div>
+
+  <!-- ========================================================================
+       DRAWER LATERAL: SACOLA DE INTERESSE
+       ======================================================================== -->
+  <div id="bag-overlay" class="fixed inset-0 z-[60] hidden bg-black/75 backdrop-blur-sm"></div>
+  <aside id="bag-drawer" class="fixed top-0 right-0 z-[65] h-full w-full max-w-md bg-[#0C0C0F] border-l border-white/10 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 border-b border-white/10 flex items-center justify-between">
+      <div>
+        <h3 class="text-base font-bold text-white">Sua Sacola</h3>
+        <p class="text-[11px] text-zinc-400">Envie sua lista de interesse direto no WhatsApp</p>
+      </div>
       <button id="close-bag-btn" type="button" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors" aria-label="Fechar sacola">✕</button>
     </div>
 
@@ -1477,6 +1488,57 @@
           <article class="apple-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
             <div>
               ${mediaBlock}
+
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-lg font-bold text-white leading-tight">${item.name}</h3>
+                  <p class="text-xs text-zinc-400 mt-0.5">${item.color} • ${item.storage}</p>
+                </div>
+                <span class="w-4 h-4 rounded-full border border-white/25 shrink-0 mt-1" style="background-color: ${item.colorHex || '#252529'};" title="${item.color}"></span>
+              </div>
+
+              <!-- Barra de Saúde da Bateria -->
+              <div class="mt-4">
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                  <span class="text-zinc-400">Saúde da Bateria</span>
+                  <span class="font-bold ${batText}">${item.battery}%</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                  <div class="h-full rounded-full ${batColor}" style="width: ${item.battery}%;"></div>
+                </div>
+              </div>
+
+              <!-- Selos do Laudo Técnico -->
+              <div class="mt-3.5 flex flex-wrap gap-1.5 text-[10px]">
+                <span class="px-2 py-0.5 rounded-full border ${hasFaceId ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25' : 'bg-amber-500/10 text-amber-300 border-amber-500/25'}">
+                  ${hasFaceId ? '✓' : '!'} Face ID
+                </span>
+                <span class="px-2 py-0.5 rounded-full border ${hasTrueTone ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25' : 'bg-amber-500/10 text-amber-300 border-amber-500/25'}">
+                  ${hasTrueTone ? '✓' : '!'} True Tone
+                </span>
+                <span class="px-2 py-0.5 rounded-full border ${hasOriginalBat ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25' : 'bg-amber-500/10 text-amber-300 border-amber-500/25'}">
+                  ${hasOriginalBat ? '✓' : '!'} Bateria Original
+                </span>
+              </div>
+
+              <!-- Detalhes do aparelho -->
+              <p class="mt-3.5 p-3 rounded-2xl bg-white/[0.03] border border-white/[0.06] text-xs text-zinc-400 leading-relaxed">
+                ${item.details}
+              </p>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-white/[0.08]">
+              <div class="flex items-end justify-between gap-2">
+                <div>
+                  <div class="text-[10px] uppercase tracking-wider text-emerald-400 font-semibold">No Pix</div>
+                  <div class="text-2xl font-bold text-white">${formatBRL(item.pixPrice)}</div>
+                </div>
+                <div class="text-right text-[11px] text-zinc-400">
+                  <div>ou 12x de <strong class="text-zinc-200">${formatBRL(installment)}</strong></div>
+                  <div class="text-[10px] text-zinc-500">Total ${formatBRL(item.cardPrice)}</div>
+                </div>
+              </div>
+
               <div class="mt-4 flex flex-col gap-2">
                 <a href="${buildWhatsAppLinkForSeminovo(item)}" target="_blank" rel="noopener noreferrer" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold text-center transition-all shadow-lg shadow-emerald-500/15">
                   Pedir vídeo no WhatsApp
@@ -1630,6 +1692,68 @@
     function selectGalleryPhoto(idx) {
       galleryIdx = idx;
       renderGalleryModal();
+    }
+
+    /* ========================================================================
+       5. SIMULADOR DE TRADE-IN ("DÊ SEU IPHONE NA TROCA")
+       ======================================================================== */
+    const TRADE_IN_BASE = {
+      '16 Pro Max': 6200,
+      '16 Pro': 5400,
+      '15 Pro Max': 4900,
+      '15 Pro': 4200,
+      '15': 3200,
+      '14 Pro Max': 3600,
+      '14 Pro': 3100,
+      '13 Pro': 2500,
+      '13': 2000,
+      '12': 1450
+    };
+
+    const TRADE_IN_STORAGE_BONUS = {
+      '128GB': 0,
+      '256GB': 250,
+      '512GB': 500,
+      '1TB': 750
+    };
+
+    const TRADE_IN_BATTERY_MULT = {
+      '95': 1.0,
+      '90': 0.96,
+      '85': 0.90,
+      '80': 0.82
+    };
+
+    const TRADE_IN_COND_MULT = {
+      'impecavel': 1.0,
+      'marcas-leves': 0.93,
+      'detalhes': 0.83
+    };
+
+    function updateTradeIn() {
+      const modelEl = document.getElementById('ti-model');
+      const storageEl = document.getElementById('ti-storage');
+      const batteryEl = document.getElementById('ti-battery');
+      const condEl = document.getElementById('ti-condition');
+      const resultEl = document.getElementById('ti-result-value');
+      const waBtn = document.getElementById('ti-whatsapp-btn');
+      if (!modelEl || !storageEl || !batteryEl || !condEl || !resultEl || !waBtn) return;
+
+      const model = modelEl.value;
+      const storage = storageEl.value;
+      const battery = batteryEl.value;
+      const condition = condEl.value;
+
+      const base = (TRADE_IN_BASE[model] || 2000) + (TRADE_IN_STORAGE_BONUS[storage] || 0);
+      const rawValue = base * (TRADE_IN_BATTERY_MULT[battery] || 0.9) * (TRADE_IN_COND_MULT[condition] || 0.9);
+      const roundedValue = Math.round(rawValue / 50) * 50;
+
+      resultEl.textContent = formatBRL(roundedValue);
+
+      const condLabel = condEl.options[condEl.selectedIndex]?.text || condition;
+      const batLabel = batteryEl.options[batteryEl.selectedIndex]?.text || `${battery}%`;
+      const msg = `Olá AURA! Fiz a simulação de Trade-In no site e quero dar meu iPhone na troca:\n• Modelo atual: iPhone ${model} ${storage}\n• Saúde da bateria: ${batLabel}\n• Estado estético: ${condLabel}\n• Crédito estimado: ${formatBRL(roundedValue)}\nPodemos prosseguir com a avaliação?`;
+      waBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
     }
 
     /* ========================================================================
