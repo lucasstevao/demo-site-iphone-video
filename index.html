@@ -97,6 +97,19 @@
       background: #FFFFFF;
     }
 
+    /* Container compartilhado entre Vídeo (descida) e Canvas em Cache (subida 60fps) */
+    #scrolly-media-box {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transform: translate3d(0, 0, 0);
+      will-change: transform;
+      /* mix-blend-mode: multiply + leve ganho de branco elimina 100% qualquer borda retangular do MP4 */
+      mix-blend-mode: multiply;
+      filter: brightness(1.03) contrast(1.03);
+    }
+
     #scrolly-video {
       width: auto;
       height: auto;
@@ -105,11 +118,16 @@
       object-fit: contain;
       display: block;
       pointer-events: none;
-      transform: translate3d(0, 0, 0);
-      will-change: transform;
-      /* mix-blend-mode: multiply + leve ganho de branco elimina 100% qualquer borda retangular do MP4 */
-      mix-blend-mode: multiply;
-      filter: brightness(1.03) contrast(1.03);
+    }
+
+    #scrolly-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      opacity: 0;
     }
 
     /* CAMADA 2 (z-index: 10): Camada de Blur clara no topo para leitura perfeita do Hero */
@@ -326,19 +344,23 @@
 
       <!-- CAMADA 1 (z-index: 1): Vídeo controlado quadro a quadro pelo Scroll -->
       <div id="scrolly-video-wrap">
-        <video
-          id="scrolly-video"
-          muted
-          playsinline
-          webkit-playsinline
-          preload="auto"
-          aria-label="Animação interativa iPhone 18 Pro Max Titânio Vinho"
-        >
-          <!-- Salve o seu vídeo como iphone_video.mp4 na mesma pasta do index.html -->
-          <source src="./iphone_video.mp4" type="video/mp4" />
-          <source src="./video.mp4" type="video/mp4" />
-          <source src="./iphone_18_pro_max.mp4" type="video/mp4" />
-        </video>
+        <div id="scrolly-media-box">
+          <video
+            id="scrolly-video"
+            muted
+            playsinline
+            webkit-playsinline
+            preload="auto"
+            aria-label="Animação interativa iPhone 18 Pro Max Titânio Vinho"
+          >
+            <!-- Salve o seu vídeo como iphone_video.mp4 na mesma pasta do index.html -->
+            <source src="./iphone_video.mp4" type="video/mp4" />
+            <source src="./video.mp4" type="video/mp4" />
+            <source src="./iphone_18_pro_max.mp4" type="video/mp4" />
+          </video>
+          <!-- Canvas sobreposto 1:1 para retorno (scroll up) 100% fluido sem travar o decodificador MP4 -->
+          <canvas id="scrolly-canvas" aria-hidden="true"></canvas>
+        </div>
 
         <!-- Fallback visual elegante caso o arquivo .mp4 ainda não esteja na mesma pasta -->
         <div id="video-fallback" class="hidden flex-col items-center justify-center text-center px-6">
@@ -834,20 +856,81 @@
     }
 
     /* ========================================================================
-       1. MOTOR DE SCROLLYTELLING POR VÍDEO + KEYFRAMES (FLUIDEZ 60FPS)
+       1. MOTOR DE SCROLLYTELLING POR VÍDEO + KEYFRAMES (FLUIDEZ 60FPS IDA E VOLTA)
        ======================================================================== */
     let scrollyVideo = null;
+    let scrollyCanvas = null;
+    let scrollyCtx = null;
+    let scrollyMediaBox = null;
     let videoDuration = 0;
     let videoReady = false;
     let scrollProgress = 0;
     let targetVideoTime = 0;
+    let virtualTime = 0;
     let isHeroVisible = true;
     let scrollTicking = false;
 
+    // Cache leve de quadros capturados durante a descida para tornar a subida (scroll up) 60fps sem seek
+    let frameCache = [];
+    let cacheSlots = 90;
+    let cacheW = 0;
+    let cacheH = 0;
+    let usingCanvas = false;
+    let lastDrawnSlot = -1;
+    let lastFallbackSeekAt = 0;
+
+    function showCanvasLayer(show) {
+      if (usingCanvas === show) return;
+      usingCanvas = show;
+      if (scrollyCanvas) scrollyCanvas.style.opacity = show ? '1' : '0';
+      if (scrollyVideo) scrollyVideo.style.opacity = show ? '0' : '1';
+    }
+
+    function captureCurrentFrame(time) {
+      if (!videoReady || !scrollyVideo || scrollyVideo.readyState < 2 || !cacheW || !cacheH) return;
+      const slot = Math.max(0, Math.min(cacheSlots - 1, Math.round((time / videoDuration) * (cacheSlots - 1))));
+      if (frameCache[slot]) return;
+      try {
+        const off = document.createElement('canvas');
+        off.width = cacheW;
+        off.height = cacheH;
+        const ctx = off.getContext('2d', { alpha: false });
+        ctx.drawImage(scrollyVideo, 0, 0, cacheW, cacheH);
+        frameCache[slot] = off;
+      } catch (_) {}
+    }
+
+    function findNearestCachedSlot(time) {
+      if (!videoDuration || frameCache.length === 0) return -1;
+      const ideal = Math.max(0, Math.min(cacheSlots - 1, Math.round((time / videoDuration) * (cacheSlots - 1))));
+      if (frameCache[ideal]) return ideal;
+      const maxSearch = Math.max(4, Math.round(cacheSlots * 0.08));
+      for (let offset = 1; offset <= maxSearch; offset++) {
+        if (ideal - offset >= 0 && frameCache[ideal - offset]) return ideal - offset;
+        if (ideal + offset < cacheSlots && frameCache[ideal + offset]) return ideal + offset;
+      }
+      return -1;
+    }
+
+    function drawCachedSlot(slot) {
+      if (slot < 0 || !frameCache[slot] || !scrollyCtx) return false;
+      if (lastDrawnSlot !== slot) {
+        scrollyCtx.drawImage(frameCache[slot], 0, 0, cacheW, cacheH);
+        lastDrawnSlot = slot;
+      }
+      return true;
+    }
+
     function initScrollyVideo() {
       scrollyVideo = document.getElementById('scrolly-video');
+      scrollyCanvas = document.getElementById('scrolly-canvas');
+      scrollyMediaBox = document.getElementById('scrolly-media-box');
       const fallback = document.getElementById('video-fallback');
       if (!scrollyVideo) return;
+
+      if (scrollyCanvas) {
+        scrollyCtx = scrollyCanvas.getContext('2d', { alpha: false });
+      }
 
       scrollyVideo.muted = true;
       scrollyVideo.playsInline = true;
@@ -857,12 +940,30 @@
           videoDuration = scrollyVideo.duration;
           videoReady = true;
           scrollyVideo.classList.remove('hidden');
+          if (scrollyMediaBox) scrollyMediaBox.classList.remove('hidden');
           if (fallback) {
             fallback.classList.add('hidden');
             fallback.classList.remove('flex');
           }
-          // Garante exibição imediata do primeiro frame
+
+          // Configura dimensões leves do cache de quadros mantendo proporção exata do vídeo
+          if (scrollyVideo.videoWidth > 0 && scrollyVideo.videoHeight > 0 && !cacheW) {
+            const isMobile = window.innerWidth <= 768;
+            cacheSlots = isMobile ? 85 : 110;
+            const maxW = isMobile ? 540 : 840;
+            const scale = Math.min(1, maxW / scrollyVideo.videoWidth);
+            cacheW = Math.round(scrollyVideo.videoWidth * scale);
+            cacheH = Math.round(scrollyVideo.videoHeight * scale);
+            if (scrollyCanvas) {
+              scrollyCanvas.width = cacheW;
+              scrollyCanvas.height = cacheH;
+            }
+            frameCache = new Array(cacheSlots);
+          }
+
+          // Garante exibição imediata do primeiro frame e já guarda o quadro 0 no cache
           scrollyVideo.pause();
+          captureCurrentFrame(0);
           updateScrollytelling();
         }
       };
@@ -875,7 +976,7 @@
       let failedSources = 0;
       const showFallbackIfNeeded = () => {
         if (!videoReady && fallback) {
-          scrollyVideo.classList.add('hidden');
+          if (scrollyMediaBox) scrollyMediaBox.classList.add('hidden');
           fallback.classList.remove('hidden');
           fallback.classList.add('flex');
         }
@@ -898,6 +999,7 @@
           playPromise.then(() => {
             scrollyVideo.pause();
             scrollyVideo.currentTime = targetVideoTime;
+            captureCurrentFrame(targetVideoTime);
           }).catch(() => {});
         }
         window.removeEventListener('touchstart', unlockIOSVideo);
@@ -975,58 +1077,68 @@
         pill.classList.toggle('active', Number(pill.dataset.kf) === activeKf);
       });
 
-      // No mobile, move o vídeo suavemente para baixo no Hero e para a metade superior nos capítulos
+      // No mobile, move o bloco de mídia suavemente para baixo no Hero e para a metade superior nos capítulos
       // garantindo que o texto do Hero, os cartões e a barra de keyframes nunca se sobreponham
-      if (scrollyVideo) {
+      if (scrollyMediaBox) {
         if (window.innerWidth <= 768) {
           const t = Math.max(0, Math.min(1, scrollProgress / 0.18));
           // De +11vh (abaixo do título Hero) para -15vh (acima do card do capítulo)
           const shiftVh = 11 - t * 26;
-          scrollyVideo.style.transform = `translate3d(0, ${shiftVh.toFixed(2)}vh, 0)`;
+          scrollyMediaBox.style.transform = `translate3d(0, ${shiftVh.toFixed(2)}vh, 0)`;
         } else {
-          scrollyVideo.style.transform = 'translate3d(0, 0, 0)';
+          scrollyMediaBox.style.transform = 'translate3d(0, 0, 0)';
         }
       }
 
       // No mobile, oculta o botão flutuante do WhatsApp enquanto estiver no palco do vídeo
-      // para evitar sobreposição com os cartões e a barra de keyframes
-      const waBtn = document.getElementById('floating-wa-btn');
-      if (waBtn) {
-        const hideOnMobileStage = window.innerWidth <= 768 && scrollProgress < 0.98 && rect.bottom > 80;
-        waBtn.style.opacity = hideOnMobileStage ? '0' : '1';
-        waBtn.style.pointerEvents = hideOnMobileStage ? 'none' : 'auto';
-      }
-    }
-
-    function onScrollOptimized() {
-      if (!scrollTicking) {
-        scrollTicking = true;
-        requestAnimationFrame(() => {
-          updateScrollytelling();
-          scrollTicking = false;
-        });
-      }
-    }
-
-    // Motor híbrido: usa playbackRate dinâmico ao descer (60fps nativo na GPU, sem travar em keyframes do MP4)
-    // e seek suave ao subir a página
+    // Motor híbrido bidirecional:
+    // • Descendo: reprodução nativa na GPU (60fps) + captura passiva de quadros em cache
+    // • Subindo: desenha instantaneamente do cache no <canvas> (60fps reais, zero travamento de H.264)
     function animateVideoScrub() {
       requestAnimationFrame(animateVideoScrub);
 
       if (!isHeroVisible || !videoReady || !scrollyVideo) return;
 
-      const now = scrollyVideo.currentTime || 0;
-      const diff = targetVideoTime - now;
+      const videoNow = scrollyVideo.currentTime || 0;
+      if (!usingCanvas) {
+        virtualTime = videoNow;
+        if (!scrollyVideo.paused) {
+          captureCurrentFrame(videoNow);
+        }
+      }
+
+      const diff = targetVideoTime - virtualTime;
 
       // 1. Descendo o scroll (para frente): reprodução nativa acelerada proporcional ao scroll
       if (diff > 0.03) {
-        if (diff > 1.5) {
+        if (usingCanvas) {
+          // Sincroniza o vídeo para a posição atual antes de voltar do canvas para o vídeo nativo
+          if (Math.abs(videoNow - virtualTime) > 0.12) {
+            if (!scrollyVideo.seeking) {
+              try { scrollyVideo.currentTime = virtualTime; } catch (_) {}
+            }
+            // Mantém o canvas fluindo enquanto o vídeo alinha o frame
+            virtualTime += diff * 0.25;
+            const slot = findNearestCachedSlot(virtualTime);
+            if (slot !== -1) drawCachedSlot(slot);
+            return;
+          }
+          if (!scrollyVideo.seeking) {
+            showCanvasLayer(false);
+          } else {
+            return;
+          }
+        }
+
+        const vDiff = targetVideoTime - (scrollyVideo.currentTime || 0);
+        if (vDiff > 1.8) {
           if (!scrollyVideo.seeking) {
             scrollyVideo.pause();
             try { scrollyVideo.currentTime = targetVideoTime; } catch (_) {}
+            captureCurrentFrame(targetVideoTime);
           }
-        } else {
-          const rate = Math.min(4.0, Math.max(0.35, diff * 6.5));
+        } else if (vDiff > 0.025) {
+          const rate = Math.min(4.0, Math.max(0.4, vDiff * 6.5));
           if (Math.abs(scrollyVideo.playbackRate - rate) > 0.08) {
             try { scrollyVideo.playbackRate = rate; } catch (_) {}
           }
@@ -1044,18 +1156,44 @@
         return;
       }
 
-      // 2. Chegou no ponto exato do scroll: pausa suavemente no frame
+      // 2. Chegou no ponto exato do scroll: pausa suavemente
       if (diff >= -0.03 && diff <= 0.03) {
-        if (!scrollyVideo.paused) scrollyVideo.pause();
+        if (!scrollyVideo.paused) {
+          scrollyVideo.pause();
+          captureCurrentFrame(scrollyVideo.currentTime || 0);
+        }
+        // Se estava no canvas após subir, alinha o vídeo silenciosamente em segundo plano para a próxima descida
+        if (usingCanvas && !scrollyVideo.seeking && Math.abs((scrollyVideo.currentTime || 0) - virtualTime) > 0.15) {
+          try { scrollyVideo.currentTime = virtualTime; } catch (_) {}
+        }
         return;
       }
 
-      // 3. Subindo o scroll (para trás): retorna quadro a quadro sem travar a fila de decode
-      if (!scrollyVideo.paused) scrollyVideo.pause();
-      if (!scrollyVideo.seeking) {
-        const nextTime = Math.max(0, Math.min(videoDuration - 0.04, now + diff * 0.28));
-        if (Math.abs(nextTime - now) > 0.015) {
-          try { scrollyVideo.currentTime = nextTime; } catch (_) {}
+      // 3. Subindo o scroll (para trás): interpolação 60fps desenhando do cache no <canvas>
+      if (!scrollyVideo.paused) {
+        scrollyVideo.pause();
+        captureCurrentFrame(scrollyVideo.currentTime || 0);
+      }
+
+      virtualTime = Math.max(0, Math.min(videoDuration - 0.04, virtualTime + diff * 0.24));
+      const cachedSlot = findNearestCachedSlot(virtualTime);
+
+      if (cachedSlot !== -1 && drawCachedSlot(cachedSlot)) {
+        showCanvasLayer(true);
+      } else {
+        // Fallback raro (ex.: se o visitante clicou direto em "04 Câmeras" sem descer antes):
+        // faz seek com limite de frequência (máx. 1 a cada 110ms) para nunca travar a rolagem
+        const nowMs = performance.now();
+        if (!scrollyVideo.seeking && nowMs - lastFallbackSeekAt > 110) {
+          lastFallbackSeekAt = nowMs;
+          showCanvasLayer(false);
+          try {
+            if (typeof scrollyVideo.fastSeek === 'function') {
+              scrollyVideo.fastSeek(targetVideoTime);
+            } else {
+              scrollyVideo.currentTime = targetVideoTime;
+            }
+          } catch (_) {}
         }
       }
     }
