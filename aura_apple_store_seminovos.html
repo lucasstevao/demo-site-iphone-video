@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AURA — Apple Store & Seminovos</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#000000',
+            surface: '#0A0A0C',
+            card: '#111114',
+            burgundy: '#6E2634',
+            champagne: '#D4B499',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    html {
+      overflow-x: clip;
+    }
+
+    body {
+      background-color: #000000;
+      color: #F5F5F7;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      /* overflow-x: clip evita rolagem lateral SEM quebrar o position: sticky do scrollytelling */
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ==========================================================================
+       SCROLLYTELLING POR VÍDEO + KEYFRAMES (ESTILO APPLE STUDIO)
+       ========================================================================== */
+    #scrolly-stage {
+      position: relative;
+      height: 360vh;
+      width: 100%;
+      /* Fundo branco de estúdio para fundir perfeitamente com o vídeo sem bordas */
+      background-color: #FFFFFF;
+    }
+
+    .sticky-viewport {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #FFFFFF;
+    }
+
+    /* CAMADA 1 (z-index: 1): Vídeo sincronizado com o Scroll */
+    #scrolly-video-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #FFFFFF;
+    }
+
+    #scrolly-video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+      transform: translateZ(0);
+      will-change: transform;
+    }
+
+    /* CAMADA 2 (z-index: 10): Camada de Blur clara no topo para leitura perfeita do Hero */
+    #hero-top-blur {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 44vh;
+      pointer-events: none;
+      z-index: 10;
+      backdrop-filter: blur(14px) saturate(110%);
+      -webkit-backdrop-filter: blur(14px) saturate(110%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.68) 54%, rgba(255, 255, 255, 0) 100%);
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 58%, rgba(0, 0, 0, 0) 100%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 58%, rgba(0, 0, 0, 0) 100%);
+      will-change: opacity;
+    }
+
+    /* CAMADA 3 (z-index: 20): Conteúdo de texto do Hero sobre o palco branco */
+    #hero-step-0 {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      padding-top: 96px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      pointer-events: none;
+      will-change: opacity, transform;
+    }
+
+    #hero-step-0 .interactive-el {
+      pointer-events: auto;
+    }
+
+    /* Capítulos subsequentes do Scrollytelling (z-index: 20) */
+    .scrolly-chapter {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      align-items: center;
+    }
+
+    .scrolly-chapter.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .scrolly-chapter .chapter-card {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(24, 24, 27, 0.08);
+      box-shadow: 0 24px 56px -18px rgba(0, 0, 0, 0.14);
+    }
+
+    /* Barra de progresso de Keyframes no rodapé do palco */
+    .keyframe-pill {
+      transition: all 0.3s ease;
+    }
+
+    .keyframe-pill.active {
+      color: #18181B;
+      background: rgba(110, 38, 52, 0.10);
+      border-color: rgba(110, 38, 52, 0.25);
+    }
+
+    /* Cards da loja (Seminovos e Lacrados) */
+    .apple-card {
+      background: linear-gradient(180deg, #131317 0%, #0D0D10 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .apple-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Responsividade Mobile */
+    @media (max-width: 640px) {
+      #scrolly-stage {
+        height: 280vh;
+      }
+      #hero-step-0 {
+        padding-top: 82px;
+      }
+      #hero-top-blur {
+        height: 42vh;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+      }
+      .scrolly-chapter {
+        align-items: flex-end;
+        padding-bottom: 64px;
+        justify-content: center !important;
+      }
+      .scrolly-chapter .chapter-card {
+        width: 100%;
+        max-width: 92vw;
+        padding: 1.15rem 1.25rem;
+        background: rgba(255, 255, 255, 0.90);
+      }
+    }
+  </style>
+</head>
+<body class="bg-black text-[#F5F5F7] selection:bg-zinc-700/70 selection:text-white">
+
+  <!-- ========================================================================
+       NAVBAR GLASSMORPHISM FIXA (DESKTOP + MOBILE)
+       ======================================================================== -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-zinc-950/80 backdrop-blur-xl border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#scrolly-stage" class="flex items-center gap-2.5 group">
+        <span class="w-7 h-7 rounded-full bg-white text-black font-bold text-xs flex items-center justify-center group-hover:scale-105 transition-transform">A</span>
+        <span class="text-sm font-semibold tracking-[0.22em] text-white">AURA</span>
+      </a>
+
+      <!-- Links Desktop -->
+      <nav class="hidden md:flex items-center gap-7 text-xs font-medium text-zinc-300">
+        <a href="#scrolly-stage" class="hover:text-white transition-colors">iPhone 18 Pro Max</a>
+        <a href="#seminovos" class="hover:text-white transition-colors">Seminovos</a>
+        <a href="#trade-in" class="hover:text-white transition-colors">Trade-In</a>
+        <a href="#lacrados" class="hover:text-white transition-colors">Lacrados</a>
+        <a href="#sobre-nos" class="hover:text-white transition-colors">Sobre Nós</a>
+      </nav>
+
+      <!-- Ações (Sacola + Menu Mobile) -->
+      <div class="flex items-center gap-2.5">
+        <button id="open-bag-btn" type="button" class="relative inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition-colors" aria-label="Abrir sacola">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z"/>
+          </svg>
+          <span class="hidden sm:inline">Sacola</span>
+          <span id="bag-count" class="min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-500 text-black text-[10px] font-bold inline-flex items-center justify-center">0</span>
+        </button>
+
+        <button id="mobile-menu-btn" type="button" aria-expanded="false" aria-label="Abrir menu" class="md:hidden w-9 h-9 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 flex items-center justify-center text-white transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu Mobile -->
+    <div id="mobile-menu" class="hidden md:hidden bg-zinc-950/95 backdrop-blur-xl border-t border-white/10 px-4 py-4 space-y-1">
+      <a href="#scrolly-stage" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-zinc-200 hover:bg-white/10">iPhone 18 Pro Max</a>
+      <a href="#seminovos" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-zinc-200 hover:bg-white/10">Seminovos Certificados</a>
+      <a href="#trade-in" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-zinc-200 hover:bg-white/10">Trade-In (Troca)</a>
+      <a href="#lacrados" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-zinc-200 hover:bg-white/10">Lacrados Apple</a>
+      <a href="#sobre-nos" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-zinc-200 hover:bg-white/10">Sobre Nós</a>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       SEÇÃO 1: HERO SCROLLYTELLING POR VÍDEO + KEYFRAMES (STICKY VIEWPORT)
+       ======================================================================== -->
+  <section id="scrolly-stage" aria-label="Destaque em Vídeo iPhone 18 Pro Max Titânio Vinho">
+    <div class="sticky-viewport">
+
+      <!-- CAMADA 1 (z-index: 1): Vídeo controlado quadro a quadro pelo Scroll -->
+      <div id="scrolly-video-wrap">
+        <video
+          id="scrolly-video"
+          muted
+          playsinline
+          webkit-playsinline
+          preload="auto"
+          aria-label="Animação interativa iPhone 18 Pro Max Titânio Vinho"
+        >
+          <!-- Salve o seu vídeo como iphone_video.mp4 na mesma pasta do index.html -->
+          <source src="./iphone_video.mp4" type="video/mp4" />
+          <source src="./video.mp4" type="video/mp4" />
+          <source src="./iphone_18_pro_max.mp4" type="video/mp4" />
+        </video>
+
+        <!-- Fallback visual elegante caso o arquivo .mp4 ainda não esteja na mesma pasta -->
+        <div id="video-fallback" class="hidden flex-col items-center justify-center text-center px-6">
+          <div class="w-40 h-80 sm:w-48 sm:h-96 rounded-[36px] border-4 border-[#4A1822] shadow-2xl relative flex flex-col p-4" style="background: linear-gradient(155deg, #6E2634 0%, #4E1824 55%, #381019 100%);">
+            <div class="w-28 h-16 rounded-2xl bg-black/25 border border-white/15 p-2 flex items-center justify-between">
+              <div class="grid grid-cols-2 gap-1.5">
+                <span class="w-5 h-5 rounded-full bg-zinc-950 border-2 border-zinc-700"></span>
+                <span class="w-5 h-5 rounded-full bg-zinc-950 border-2 border-zinc-700"></span>
+                <span class="w-5 h-5 rounded-full bg-zinc-950 border-2 border-zinc-700"></span>
+              </div>
+              <div class="flex flex-col gap-2 items-center pr-1">
+                <span class="w-3 h-3 rounded-full bg-amber-100/90"></span>
+                <span class="w-3 h-3 rounded-full bg-zinc-950"></span>
+              </div>
+            </div>
+            <div class="mt-auto mb-auto mx-auto w-8 h-8 rounded-full bg-black/15"></div>
+          </div>
+          <p class="mt-5 text-xs text-zinc-500 max-w-xs">
+            Para ver o vídeo em movimento com scroll, salve o arquivo como <code class="px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-800 font-semibold">iphone_video.mp4</code> na mesma pasta do <code class="px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-800 font-semibold">index.html</code>.
+          </p>
+        </div>
+      </div>
+
+      <!-- CAMADA 2 (z-index: 10): Camada de Blur clara acima do vídeo e abaixo do Título -->
+      <div id="hero-top-blur" aria-hidden="true"></div>
+
+      <!-- CAMADA 3 (z-index: 20): Conteúdo de Texto do Hero sobre a faixa de blur -->
+      <div id="hero-step-0" class="px-4 sm:px-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-zinc-900/[0.06] border border-zinc-900/10 backdrop-blur-md mb-3 sm:mb-4">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#6E2634] animate-pulse"></span>
+          <span class="text-[10px] sm:text-[11px] font-semibold tracking-[0.22em] text-zinc-700 uppercase">Lançamento • Pronta Entrega</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-6xl md:text-7xl font-bold tracking-tight text-zinc-950 leading-[1.05]">
+          iPhone 18 Pro Max
+        </h1>
+
+        <p id="hero-subtitle" class="mt-2.5 sm:mt-4 text-sm sm:text-xl md:text-2xl font-medium tracking-tight text-zinc-600">
+          Titânio forjado em <span id="hero-finish-accent" class="bg-gradient-to-r from-[#6E2634] via-[#9B3447] to-[#4E1824] bg-clip-text text-transparent font-semibold">Titânio Vinho</span>.
+        </p>
+
+        <div class="mt-4 sm:mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 interactive-el">
+          <a href="#seminovos" onclick="scrollToExplore(event)" class="px-4 sm:px-5 py-2.5 min-h-[42px] inline-flex items-center rounded-full bg-zinc-900/[0.06] hover:bg-zinc-900/[0.12] border border-zinc-900/15 text-xs sm:text-sm font-medium text-zinc-900 backdrop-blur-md transition-all">
+            Explorar Keyframes ↓
+          </a>
+          <a href="https://wa.me/5511999999999?text=Ol%C3%A1%20AURA!%20Tenho%20interesse%20no%20novo%20iPhone%2018%20Pro%20Max%20Tit%C3%A2nio%20Vinho%20pronta%20entrega." target="_blank" rel="noopener noreferrer" class="px-4 sm:px-5 py-2.5 min-h-[42px] inline-flex items-center rounded-full bg-zinc-950 text-white hover:bg-zinc-800 text-xs sm:text-sm font-semibold transition-all shadow-xl">
+            Reservar no WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <!-- CAPÍTULO 1 DO SCROLLYTELLING (Keyframe ~20% - 45%): Tela ProMotion & Design -->
+      <div id="scrolly-chapter-1" class="scrolly-chapter px-4 sm:px-10 lg:px-20 justify-start">
+        <div class="chapter-card max-w-md p-6 sm:p-8 rounded-3xl">
+          <span class="text-[11px] font-semibold tracking-[0.2em] text-[#6E2634] uppercase">Super Retina XDR • 120 Hz</span>
+          <h2 class="mt-2 text-2xl sm:text-4xl font-bold tracking-tight text-zinc-950">Bordas ultrafinas. Brilho impressionante.</h2>
+          <p class="mt-3 text-sm sm:text-base text-zinc-600 leading-relaxed">
+            Tela OLED ProMotion com Dynamic Island refinada, Ceramic Shield de nova geração e contraste infinito sob qualquer luz.
+          </p>
+          <div class="mt-5 grid grid-cols-3 gap-3 pt-4 border-t border-zinc-900/10 text-center">
+            <div>
+              <div class="text-lg font-bold text-zinc-950">6,9"</div>
+              <div class="text-[10px] text-zinc-500 uppercase tracking-wider">OLED XDR</div>
+            </div>
+            <div>
+              <div class="text-lg font-bold text-zinc-950">120 Hz</div>
+              <div class="text-[10px] text-zinc-500 uppercase tracking-wider">ProMotion</div>
+            </div>
+            <div>
+              <div class="text-lg font-bold text-zinc-950">2500 nits</div>
+              <div class="text-[10px] text-zinc-500 uppercase tracking-wider">Pico HDR</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CAPÍTULO 2 DO SCROLLYTELLING (Keyframe ~48% - 73%): Chip A20 Pro -->
+      <div id="scrolly-chapter-2" class="scrolly-chapter px-4 sm:px-10 lg:px-20 justify-end">
+        <div class="chapter-card max-w-md p-6 sm:p-8 rounded-3xl">
+          <span class="text-[11px] font-semibold tracking-[0.2em] text-[#6E2634] uppercase">Arquitetura de 2 nm</span>
+          <h2 class="mt-2 text-2xl sm:text-4xl font-bold tracking-tight text-zinc-950">Chip A20 Pro. Potência silenciosa.</h2>
+          <p class="mt-3 text-sm sm:text-base text-zinc-600 leading-relaxed">
+            Neural Engine de última geração otimizado para Apple Intelligence local, Ray Tracing por hardware e até 35 horas de reprodução de vídeo.
+          </p>
+          <div class="mt-5 flex flex-wrap items-center gap-2 pt-4 border-t border-zinc-900/10">
+            <span class="px-3 py-1 rounded-full bg-zinc-900/[0.06] text-xs font-medium text-zinc-800">GPU 6-core</span>
+            <span class="px-3 py-1 rounded-full bg-zinc-900/[0.06] text-xs font-medium text-zinc-800">35h Bateria</span>
+            <span class="px-3 py-1 rounded-full bg-zinc-900/[0.06] text-xs font-medium text-zinc-800">Wi-Fi 7</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CAPÍTULO 3 DO SCROLLYTELLING (Keyframe ~76% - 98%): Sistema Pro de Câmeras & Titânio Vinho -->
+      <div id="scrolly-chapter-3" class="scrolly-chapter px-4 sm:px-10 lg:px-20 justify-start">
+        <div class="chapter-card max-w-md p-6 sm:p-8 rounded-3xl">
+          <span class="text-[11px] font-semibold tracking-[0.2em] text-[#6E2634] uppercase">Sistema Pro de Câmeras</span>
+          <h2 class="mt-2 text-2xl sm:text-4xl font-bold tracking-tight text-zinc-950">48 MP Fusion em Titânio Vinho.</h2>
+          <p class="mt-3 text-sm sm:text-base text-zinc-600 leading-relaxed">
+            Módulo redesenhado em peça única com teleobjetiva de 6x, gravação ProRes 4K a 120 qps e acabamento PVD microjateado inconfundível.
+          </p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href="#lacrados" class="px-4 py-2.5 rounded-full bg-zinc-950 text-white text-xs font-semibold hover:bg-zinc-800 transition-colors">
+              Ver Valores Lacrados
+            </a>
+            <a href="#seminovos" class="px-4 py-2.5 rounded-full bg-zinc-900/[0.07] text-zinc-900 border border-zinc-900/15 text-xs font-medium hover:bg-zinc-900/[0.14] transition-colors">
+              Explorar Seminovos
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- INDICADOR DISCRETO DE KEYFRAMES DO VÍDEO -->
+      <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/85 backdrop-blur-md border border-zinc-900/10 shadow-sm">
+        <span data-kf="0" class="keyframe-pill active px-2.5 py-1 rounded-full text-[10px] font-semibold text-zinc-500 border border-transparent">01 Design</span>
+        <span data-kf="1" class="keyframe-pill px-2.5 py-1 rounded-full text-[10px] font-semibold text-zinc-500 border border-transparent">02 Tela</span>
+        <span data-kf="2" class="keyframe-pill px-2.5 py-1 rounded-full text-[10px] font-semibold text-zinc-500 border border-transparent">03 A20 Pro</span>
+        <span data-kf="3" class="keyframe-pill px-2.5 py-1 rounded-full text-[10px] font-semibold text-zinc-500 border border-transparent">04 Câmeras</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SEÇÃO 2: SEMINOVOS CERTIFICADOS (FOCO PRINCIPAL DE CONVERSÃO)
+       ======================================================================== -->
+  <section id="seminovos" class="relative z-30 bg-[#050507] border-t border-white/[0.08] py-20 sm:py-28">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <!-- Cabeçalho da Seção -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <div>
+          <span class="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.2em] text-emerald-400 uppercase">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            Curadoria AURA • Pronta Entrega
+          </span>
+          <h2 class="mt-2 text-3xl sm:text-5xl font-bold tracking-tight text-white">Seminovos Certificados</h2>
+          <p class="mt-3 text-sm sm:text-base text-zinc-400 max-w-2xl">
+            Transparência absoluta em cada detalhe. Todos os aparelhos passam por inspeção técnica de 30 pontos, possuem peças 100% originais Apple, Nota Fiscal e 90 dias de garantia.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-4 text-xs text-zinc-400 bg-white/[0.03] border border-white/[0.08] px-4 py-3 rounded-2xl">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span>Bateria ≥ 90%</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span>Bateria 85–89%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de Filtros Interativos -->
+      <div class="p-4 sm:p-5 rounded-3xl bg-[#0C0C0F] border border-white/[0.08] mb-10">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <!-- Filtro Modelo -->
+          <div>
+            <label for="filter-model" class="block text-[11px] font-medium text-zinc-400 uppercase tracking-wider mb-1.5">Modelo</label>
+            <select id="filter-model" class="w-full bg-[#141418] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-white/30">
+              <option value="all">Todos os modelos</option>
+              <option value="16 Pro Max">iPhone 16 Pro Max</option>
+              <option value="15 Pro Max">iPhone 15 Pro Max</option>
+              <option value="15 Pro">iPhone 15 Pro</option>
+              <option value="14 Pro">iPhone 14 Pro</option>
+              <option value="13">iPhone 13</option>
+            </select>
+          </div>
+
+          <!-- Filtro Saúde da Bateria -->
+          <div>
+            <label for="filter-battery" class="block text-[11px] font-medium text-zinc-400 uppercase tracking-wider mb-1.5">Saúde da Bateria</label>
+            <select id="filter-battery" class="w-full bg-[#141418] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-white/30">
+              <option value="0">Todas as baterias</option>
+              <option value="95">95% ou superior</option>
+              <option value="90">90% ou superior</option>
+              <option value="85">85% ou superior</option>
+            </select>
+          </div>
+
+          <!-- Filtro Estado Estético -->
+          <div>
+            <label for="filter-condition" class="block text-[11px] font-medium text-zinc-400 uppercase tracking-wider mb-1.5">Estado Estético</label>
+            <select id="filter-condition" class="w-full bg-[#141418] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-white/30">
+              <option value="all">Todos os estados</option>
+              <option value="Como Novo">Como Novo</option>
+              <option value="Excelente">Excelente</option>
+              <option value="Bom">Bom</option>
+            </select>
+          </div>
+
+          <!-- Ordenação -->
+          <div>
+            <label for="filter-sort" class="block text-[11px] font-medium text-zinc-400 uppercase tracking-wider mb-1.5">Ordenar por</label>
+            <select id="filter-sort" class="w-full bg-[#141418] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-white/30">
+              <option value="price-asc">Menor preço (Pix)</option>
+              <option value="battery-desc">Maior saúde da bateria</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-3.5 pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs text-zinc-400">
+          <span id="seminovos-count">Carregando estoque...</span>
+          <button id="reset-filters-btn" type="button" class="text-zinc-300 hover:text-white underline underline-offset-4 transition-colors">Limpar filtros</button>
+        </div>
+      </div>
+
+      <!-- Grid de Cards de Seminovos -->
+      <div id="seminovos-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Renderizado dinamicamente via JS -->
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SEÇÃO 3: SIMULADOR DE TRADE-IN ("DÊ SEU IPHONE NA TROCA")
+       ======================================================================== -->
+  <section id="trade-in" class="relative z-30 bg-black border-t border-white/[0.08] py-20 sm:py-28">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="rounded-[2rem] bg-gradient-to-b from-[#131318] to-[#0A0A0D] border border-white/[0.09] p-6 sm:p-10 lg:p-12 shadow-2xl">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <span class="text-xs font-semibold tracking-[0.2em] text-champagne uppercase">Avaliação Instantânea</span>
+          <h2 class="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-white">Dê seu iPhone na troca</h2>
+          <p class="mt-3 text-sm sm:text-base text-zinc-400">
+            Use seu aparelho atual como parte do pagamento em qualquer Lacrado ou Seminovo Certificado da AURA.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <!-- Formulário -->
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="ti-model" class="block text-xs font-medium text-zinc-400 mb-1.5">Seu modelo atual</label>
+              <select id="ti-model" class="w-full bg-[#18181D] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/30">
+                <option value="16 Pro Max">iPhone 16 Pro Max</option>
+                <option value="16 Pro">iPhone 16 Pro</option>
+                <option value="15 Pro Max" selected>iPhone 15 Pro Max</option>
+                <option value="15 Pro">iPhone 15 Pro</option>
+                <option value="15">iPhone 15</option>
+                <option value="14 Pro Max">iPhone 14 Pro Max</option>
+                <option value="14 Pro">iPhone 14 Pro</option>
+                <option value="13 Pro">iPhone 13 Pro</option>
+                <option value="13">iPhone 13</option>
+                <option value="12">iPhone 12</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="ti-storage" class="block text-xs font-medium text-zinc-400 mb-1.5">Armazenamento</label>
+              <select id="ti-storage" class="w-full bg-[#18181D] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/30">
+                <option value="128GB">128 GB</option>
+                <option value="256GB" selected>256 GB</option>
+                <option value="512GB">512 GB</option>
+                <option value="1TB">1 TB</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="ti-battery" class="block text-xs font-medium text-zinc-400 mb-1.5">Saúde da bateria</label>
+              <select id="ti-battery" class="w-full bg-[#18181D] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/30">
+                <option value="95">95% a 100%</option>
+                <option value="90" selected>90% a 94%</option>
+                <option value="85">85% a 89%</option>
+                <option value="80">Abaixo de 85%</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="ti-condition" class="block text-xs font-medium text-zinc-400 mb-1.5">Estado estético</label>
+              <select id="ti-condition" class="w-full bg-[#18181D] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/30">
+                <option value="impecavel" selected>Impecável (sem marcas)</option>
+                <option value="marcas-leves">Marcas leves de uso</option>
+                <option value="detalhes">Com detalhes / riscos visíveis</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Resultado da Simulação -->
+          <div class="lg:col-span-5 p-6 rounded-3xl bg-white/[0.04] border border-white/10 text-center flex flex-col justify-between">
+            <div>
+              <span class="text-xs font-medium text-zinc-400 uppercase tracking-wider">Estimativa de crédito na troca</span>
+              <div id="ti-result-value" class="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-white">R$ 5.150</div>
+              <p class="mt-2 text-[11px] text-zinc-400 leading-relaxed">
+                Valor sujeito a conferência presencial ou por vídeo com peças originais e Face ID funcional.
+              </p>
+            </div>
+
+            <a id="ti-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer" class="mt-6 w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black text-sm font-semibold transition-all shadow-lg shadow-emerald-500/20">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M20.52 3.48A11.86 11.86 0 0012.05 0C5.5 0 .16 5.33.16 11.89c0 2.1.55 4.14 1.59 5.95L0 24l6.33-1.66a11.86 11.86 0 005.72 1.46h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.43-8.42z"/></svg>
+              Enviar avaliação no WhatsApp
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SEÇÃO 4: LACRADOS • 1 ANO DE GARANTIA APPLE
+       ======================================================================== -->
+  <section id="lacrados" class="relative z-30 bg-[#050507] border-t border-white/[0.08] py-20 sm:py-28">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="mb-12">
+        <span class="text-xs font-semibold tracking-[0.2em] text-zinc-400 uppercase">Novos na Caixa • Selados</span>
+        <h2 class="mt-2 text-3xl sm:text-5xl font-bold tracking-tight text-white">Lacrados • 1 Ano de Garantia Apple</h2>
+        <p class="mt-3 text-sm sm:text-base text-zinc-400 max-w-2xl">
+          Garantia oficial mundial Apple ativada no momento da configuração do seu dispositivo. Entrega expressa ou retirada com hora marcada.
+        </p>
+      </div>
+
+      <div id="lacrados-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Renderizado dinamicamente via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SEÇÃO 5: SOBRE NÓS (CONFIANÇA & CURADORIA AURA)
+       ======================================================================== -->
+  <section id="sobre-nos" class="relative z-30 bg-black border-t border-white/[0.08] py-20 sm:py-28">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-5">
+          <span class="text-xs font-semibold tracking-[0.2em] text-champagne uppercase">Sobre Nós</span>
+          <h2 class="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-white">Curadoria Apple com transparência real.</h2>
+          <p class="mt-4 text-sm sm:text-base text-zinc-400 leading-relaxed">
+            A <strong class="text-white">AURA</strong> nasceu para eliminar a insegurança na compra de dispositivos Apple novos e seminovos. Cada aparelho é avaliado individualmente, documentado em vídeo real antes do envio e entregue com procedência verificada.
+          </p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href="https://wa.me/5511999999999?text=Ol%C3%A1%20AURA!%20Gostaria%20de%20conhecer%20mais%20sobre%20a%20loja%20e%20o%20atendimento." target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-full bg-white text-black hover:bg-zinc-200 text-xs font-semibold transition-colors">
+              Falar com um especialista
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-6 rounded-3xl bg-[#0D0D10] border border-white/[0.08]">
+            <div class="text-emerald-400 text-xs font-semibold uppercase tracking-wider">01 • Inspeção 30 Pontos</div>
+            <h3 class="mt-2 text-base font-bold text-white">Peças 100% Originais</h3>
+            <p class="mt-1.5 text-xs text-zinc-400 leading-relaxed">Nenhum seminovo entra no estoque sem aprovação em bateria, Face ID, True Tone, câmeras e verificação Anatel/iCloud.</p>
+          </div>
+          <div class="p-6 rounded-3xl bg-[#0D0D10] border border-white/[0.08]">
+            <div class="text-champagne text-xs font-semibold uppercase tracking-wider">02 • Sem Surpresas</div>
+            <h3 class="mt-2 text-base font-bold text-white">Vídeo Real do Aparelho</h3>
+            <p class="mt-1.5 text-xs text-zinc-400 leading-relaxed">Antes de fechar, enviamos vídeo detalhado no WhatsApp mostrando exatamente a unidade que você vai receber.</p>
+          </div>
+          <div class="p-6 rounded-3xl bg-[#0D0D10] border border-white/[0.08]">
+            <div class="text-sky-400 text-xs font-semibold uppercase tracking-wider">03 • Segurança Total</div>
+            <h3 class="mt-2 text-base font-bold text-white">Nota Fiscal & Garantia</h3>
+            <p class="mt-1.5 text-xs text-zinc-400 leading-relaxed">1 ano de garantia mundial Apple para lacrados e 90 dias de garantia direta AURA para todos os seminovos.</p>
+          </div>
+          <div class="p-6 rounded-3xl bg-[#0D0D10] border border-white/[0.08]">
+            <div class="text-rose-300 text-xs font-semibold uppercase tracking-wider">04 • Upgrade Fácil</div>
+            <h3 class="mt-2 text-base font-bold text-white">Troca Justa (Trade-In)</h3>
+            <p class="mt-1.5 text-xs text-zinc-400 leading-relaxed">Avaliação rápida e transparente do seu iPhone atual para abater diretamente no valor do seu próximo aparelho.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       FOOTER MINIMALISTA
+       ======================================================================== -->
+  <footer class="relative z-30 bg-black border-t border-white/[0.08] py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6 text-xs text-zinc-500">
+      <div class="flex items-center gap-2.5">
+        <span class="w-6 h-6 rounded-full bg-white text-black font-bold text-[10px] flex items-center justify-center">A</span>
+        <span class="tracking-[0.2em] text-zinc-300 font-semibold">AURA</span>
+        <span class="text-zinc-600">|</span>
+        <span>Apple Store & Seminovos Certificados</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-6">
+        <span>Nota Fiscal em todas as compras</span>
+        <span>•</span>
+        <span>Atendimento VIP via WhatsApp</span>
+        <span>•</span>
+        <span>© 2026 AURA</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       MODAL: LAUDO TÉCNICO DE 30 PONTOS
+       ======================================================================== -->
+  <div id="laudo-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="relative w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-3xl bg-[#0E0E12] border border-white/15 p-6 sm:p-8 shadow-2xl">
+      <button id="close-laudo-btn" type="button" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors" aria-label="Fechar laudo">
+        ✕
+      </button>
+
+      <div class="flex items-center gap-2 text-emerald-400 text-xs font-semibold uppercase tracking-widest">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Inspeção Certificada AURA • 30 Pontos
+      </div>
+      <h3 id="laudo-title" class="mt-2 text-2xl font-bold text-white">iPhone</h3>
+      <p id="laudo-subtitle" class="text-sm text-zinc-400 mt-1"></p>
+
+      <div id="laudo-summary-box" class="mt-5 p-4 rounded-2xl bg-white/[0.04] border border-white/10 text-xs text-zinc-300 leading-relaxed"></div>
+
+      <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs" id="laudo-checklist">
+        <!-- Preenchido via JS -->
+      </div>
+
+      <div class="mt-6 pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <span class="text-[11px] text-zinc-400">IMEI verificado (Anatel / iCloud Limpo) • Garantia 90 dias</span>
+        <a id="laudo-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-5 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-semibold text-center transition-colors">
+          Pedir vídeo deste aparelho
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       DRAWER LATERAL: SACOLA DE INTERESSE
+       ======================================================================== -->
+  <div id="bag-overlay" class="fixed inset-0 z-[60] hidden bg-black/70 backdrop-blur-sm"></div>
+  <aside id="bag-drawer" class="fixed top-0 right-0 bottom-0 z-[65] w-full max-w-md bg-[#0B0B0E] border-l border-white/10 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 border-b border-white/10 flex items-center justify-between">
+      <div>
+        <h3 class="text-lg font-semibold text-white">Sua Sacola AURA</h3>
+        <p class="text-xs text-zinc-400">Monte sua seleção e finalize pelo WhatsApp</p>
+      </div>
+      <button id="close-bag-btn" type="button" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors" aria-label="Fechar sacola">✕</button>
+    </div>
+
+    <div id="bag-items" class="flex-1 overflow-y-auto p-5 space-y-3">
+      <!-- Itens via JS -->
+    </div>
+
+    <div class="p-5 border-t border-white/10 bg-[#08080A]">
+      <div class="flex items-center justify-between text-sm mb-4">
+        <span class="text-zinc-400">Total estimado (Pix)</span>
+        <span id="bag-total" class="text-xl font-bold text-white">R$ 0</span>
+      </div>
+      <button id="bag-checkout-btn" type="button" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed text-black font-semibold text-sm transition-all flex items-center justify-center gap-2">
+        Finalizar lista no WhatsApp
+      </button>
+    </div>
+  </aside>
+
+  <!-- BOTÃO FLUTUANTE WHATSAPP -->
+  <a href="https://wa.me/5511999999999?text=Ol%C3%A1%20AURA!%20Vim%20pelo%20site%20e%20gostaria%20de%20atendimento." target="_blank" rel="noopener noreferrer" aria-label="Chamar no WhatsApp" class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black shadow-2xl shadow-emerald-500/30 transition-transform hover:scale-105 flex items-center justify-center">
+    <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+      <path d="M20.52 3.48A11.86 11.86 0 0012.05 0C5.5 0 .16 5.33.16 11.89c0 2.1.55 4.14 1.59 5.95L0 24l6.33-1.66a11.86 11.86 0 005.72 1.46h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.43-8.42zm-8.47 18.3h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.84 9.84 0 01-1.51-5.25c0-5.44 4.43-9.87 9.88-9.87 2.64 0 5.12 1.03 6.98 2.9a9.82 9.82 0 012.89 6.98c0 5.45-4.43 9.88-9.84 9.88zm5.42-7.39c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+    </svg>
+  </a>
+
+  <!-- TOAST DE NOTIFICAÇÃO (Sem alert/confirm) -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[80] px-5 py-3 rounded-full bg-white text-black text-xs font-semibold shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-4">
+    Notificação
+  </div>
+
+  <!-- ========================================================================
+       JAVASCRIPT COMPLETO: VÍDEO KEYFRAME SCROLLYTELLING + LOJA + SACOLA + TRADE-IN
+       ======================================================================== -->
+  <script>
+    const WHATSAPP_NUMBER = '5511999999999';
+
+    // Utilitário de formatação BRL
+    const formatBRL = (value) =>
+      value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+
+    // Toast customizado
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    function scrollToExplore(e) {
+      e.preventDefault();
+      window.scrollTo({ top: window.innerHeight * 0.85, behavior: 'smooth' });
+    }
+
+    /* ========================================================================
+       1. MOTOR DE SCROLLYTELLING POR VÍDEO + KEYFRAMES (APPLE-STYLE SCRUBBING)
+       ======================================================================== */
+    let scrollyVideo = null;
+    let videoDuration = 0;
+    let videoReady = false;
+    let scrollProgress = 0;
+    let targetVideoTime = 0;
+    let currentVideoTime = 0;
+    let isHeroVisible = true;
+    let scrollTicking = false;
+
+    function initScrollyVideo() {
+      scrollyVideo = document.getElementById('scrolly-video');
+      const fallback = document.getElementById('video-fallback');
+      if (!scrollyVideo) return;
+
+      const onReady = () => {
+        if (scrollyVideo.duration && !isNaN(scrollyVideo.duration)) {
+          videoDuration = scrollyVideo.duration;
+          videoReady = true;
+          scrollyVideo.classList.remove('hidden');
+          if (fallback) {
+            fallback.classList.add('hidden');
+            fallback.classList.remove('flex');
+          }
+          // Garante exibição imediata do primeiro keyframe
+          scrollyVideo.pause();
+          updateScrollytelling();
+        }
+      };
+
+      scrollyVideo.addEventListener('loadedmetadata', onReady);
+      scrollyVideo.addEventListener('loadeddata', onReady);
+
+      // Se nenhuma fonte de vídeo for encontrada (ex.: preview isolado), exibe o fallback limpo
+      const sources = scrollyVideo.querySelectorAll('source');
+      let failedSources = 0;
+      const showFallbackIfNeeded = () => {
+        if (!videoReady && fallback) {
+          scrollyVideo.classList.add('hidden');
+          fallback.classList.remove('hidden');
+          fallback.classList.add('flex');
+        }
+      };
+      sources.forEach((src) => {
+        src.addEventListener('error', () => {
+          failedSources++;
+          if (failedSources >= sources.length) showFallbackIfNeeded();
+        });
+      });
+      setTimeout(() => {
+        if (!videoReady && scrollyVideo.readyState === 0) showFallbackIfNeeded();
+      }, 1800);
+
+      // Destrava decodificação de frames no iOS Safari no primeiro toque
+      const unlockIOSVideo = () => {
+        if (!scrollyVideo || !videoReady) return;
+        const playPromise = scrollyVideo.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise.then(() => {
+            scrollyVideo.pause();
+            scrollyVideo.currentTime = targetVideoTime;
+          }).catch(() => {});
+        }
+        window.removeEventListener('touchstart', unlockIOSVideo);
+      };
+      window.addEventListener('touchstart', unlockIOSVideo, { passive: true, once: true });
+
+      // Pausa o loop quando o usuário já rolou para a loja abaixo
+      const stageEl = document.getElementById('scrolly-stage');
+      if ('IntersectionObserver' in window && stageEl) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            isHeroVisible = entries[0].isIntersecting;
+          },
+          { rootMargin: '120px 0px' }
+        );
+        observer.observe(stageEl);
+      }
+
+      if (scrollyVideo.readyState >= 1) onReady();
+    }
+
+    /* ========================================================================
+       2. CONTROLE DOS KEYFRAMES DO SCROLLYTELLING (60FPS)
+       ======================================================================== */
+    function updateScrollytelling() {
+      const stage = document.getElementById('scrolly-stage');
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      const maxScroll = stage.offsetHeight - window.innerHeight;
+      const rawProgress = maxScroll > 0 ? -rect.top / maxScroll : 0;
+      scrollProgress = Math.max(0, Math.min(1, rawProgress));
+
+      // Mapeia o progresso do scroll (0..1) para o tempo exato do vídeo
+      if (videoReady && videoDuration > 0) {
+        targetVideoTime = scrollProgress * Math.max(0.05, videoDuration - 0.04);
+      }
+
+      // Keyframe 0: Hero inicial some suavemente nos primeiros 16% do scroll
+      const fadeEnd = 0.16;
+      const heroFactor = Math.max(0, Math.min(1, 1 - scrollProgress / fadeEnd));
+
+      const blurEl = document.getElementById('hero-top-blur');
+      const heroTextEl = document.getElementById('hero-step-0');
+
+      if (blurEl) {
+        blurEl.style.opacity = heroFactor.toFixed(3);
+        blurEl.style.visibility = heroFactor <= 0.01 ? 'hidden' : 'visible';
+      }
+
+      if (heroTextEl) {
+        heroTextEl.style.opacity = heroFactor.toFixed(3);
+        heroTextEl.style.transform = `translate3d(0, ${((1 - heroFactor) * -26).toFixed(1)}px, 0)`;
+        heroTextEl.style.visibility = heroFactor <= 0.01 ? 'hidden' : 'visible';
+      }
+
+      // Keyframes 1, 2 e 3 sincronizados com as cenas do vídeo
+      const ch1 = document.getElementById('scrolly-chapter-1');
+      const ch2 = document.getElementById('scrolly-chapter-2');
+      const ch3 = document.getElementById('scrolly-chapter-3');
+
+      const active1 = scrollProgress >= 0.20 && scrollProgress < 0.45;
+      const active2 = scrollProgress >= 0.48 && scrollProgress < 0.73;
+      const active3 = scrollProgress >= 0.76 && scrollProgress <= 0.99;
+
+      if (ch1) ch1.classList.toggle('active', active1);
+      if (ch2) ch2.classList.toggle('active', active2);
+      if (ch3) ch3.classList.toggle('active', active3);
+
+      // Atualiza os pills de Keyframe no rodapé do palco
+      const activeKf = active3 ? 3 : active2 ? 2 : active1 ? 1 : 0;
+      document.querySelectorAll('.keyframe-pill').forEach((pill) => {
+        pill.classList.toggle('active', Number(pill.dataset.kf) === activeKf);
+      });
+    }
+
+    function onScrollOptimized() {
+      if (!scrollTicking) {
+        scrollTicking = true;
+        requestAnimationFrame(() => {
+          updateScrollytelling();
+          scrollTicking = false;
+        });
+      }
+    }
+
+    // Loop suave de interpolação dos quadros do vídeo conforme o scroll
+    function animateVideoScrub() {
+      requestAnimationFrame(animateVideoScrub);
+
+      if (!isHeroVisible || !videoReady || !scrollyVideo) return;
+
+      // Suavização (lerp) para evitar pulos bruscos no scroll do mouse
+      currentVideoTime += (targetVideoTime - currentVideoTime) * 0.14;
+
+      if (!scrollyVideo.seeking && Math.abs(scrollyVideo.currentTime - currentVideoTime) > 0.018) {
+        try {
+          scrollyVideo.currentTime = currentVideoTime;
+        } catch (_) {
+          // Ignora se o buffer ainda estiver carregando
+        }
+      }
+    }
+
+    /* ========================================================================
+       3. DADOS E RENDERIZAÇÃO: SEMINOVOS CERTIFICADOS
+       ======================================================================== */
+    const SEMINOVOS_DATA = [
+      {
+        id: 'sem-1',
+        sku: 'AUR-16PM-256-01',
+        model: '16 Pro Max',
+        name: 'iPhone 16 Pro Max',
+        storage: '256 GB',
+        color: 'Titânio Deserto',
+        colorHex: '#C6A78C',
+        battery: 98,
+        condition: 'Como Novo',
+        details: 'Sem detalhes de uso, tela e carcaça impecáveis. Acompanha caixa original e cabo USB-C.',
+        pixPrice: 7490,
+        cardPrice: 8290,
+        imeiStatus: 'Anatel • Desbloqueado • iCloud Limpo'
+      },
+      {
+        id: 'sem-2',
+        sku: 'AUR-15PM-256-02',
+        model: '15 Pro Max',
+        name: 'iPhone 15 Pro Max',
+        storage: '256 GB',
+        color: 'Titânio Natural',
+        colorHex: '#A8A49B',
+        battery: 94,
+        condition: 'Como Novo',
+        details: 'Sem riscos na tela ou aro em titânio. Película de safira aplicada desde o primeiro dia.',
+        pixPrice: 6190,
+        cardPrice: 6850,
+        imeiStatus: 'Anatel • Desbloqueado • iCloud Limpo'
+      },
+      {
+        id: 'sem-3',
+        sku: 'AUR-15P-128-03',
+        model: '15 Pro',
+        name: 'iPhone 15 Pro',
+        storage: '128 GB',
+        color: 'Titânio Preto',
+        colorHex: '#252529',
+        battery: 91,
+        condition: 'Excelente',
+        details: 'Micro marca quase imperceptível próxima à porta USB-C. Tela 100% íntegra sem riscos.',
+        pixPrice: 5190,
+        cardPrice: 5750,
+        imeiStatus: 'Anatel • Desbloqueado • iCloud Limpo'
+      },
+      {
+        id: 'sem-4',
+        sku: 'AUR-14P-256-04',
+        model: '14 Pro',
+        name: 'iPhone 14 Pro',
+        storage: '256 GB',
+        color: 'Roxo Profundo',
+        colorHex: '#4E3E59',
+        battery: 88,
+        condition: 'Excelente',
+        details: 'Micro risco imperceptível na lateral inferior em aço inox. Câmeras e tela perfeitas.',
+        pixPrice: 4190,
+        cardPrice: 4650,
+        imeiStatus: 'Anatel • Desbloqueado • iCloud Limpo'
+      },
+      {
+        id: 'sem-5',
+        sku: 'AUR-13-128-05',
+        model: '13',
+        name: 'iPhone 13',
+        storage: '128 GB',
+        color: 'Meia-Noite',
+        colorHex: '#1C222B',
+        battery: 87,
+        condition: 'Bom',
+        details: 'Leves sinais de uso na moldura da câmera, sem impacto nas lentes. Tela impecável.',
+        pixPrice: 2890,
+        cardPrice: 3190,
+        imeiStatus: 'Anatel • Desbloqueado • iCloud Limpo'
+      },
+      {
+        id: 'sem-6',
+        sku: 'AUR-16PM-512-06',
+        model: '16 Pro Max',
+        name: 'iPhone 16 Pro Max',
+        storage: '512 GB',
+        color: 'Titânio Preto',
+        colorHex: '#1E1E22',
+        battery: 99,
+        condition: 'Como Novo',
+        details: 'Apenas 28 ciclos de carga. Estado de vitrine, sem qualquer detalhe estético.',
+        pixPrice: 8490,
+        cardPrice: 9390,
+        imeiStatus: 'Anatel • Desbloqueado • iCloud Limpo'
+      }
+    ];
+
+    const LAUDO_30_PONTOS = [
+      'Tela Original Apple (True Tone ativo)',
+      'Face ID e Sensor TrueDepth 100%',
+      'Bateria Original (sem mensagens de peça)',
+      'Câmera Principal + Estabilização Óptica',
+      'Câmera Ultra-Angular e Modo Macro',
+      'Câmera Teleobjetiva e Zoom Óptico',
+      'Câmera Frontal + Modo Retrato',
+      'Flash LED e Scanner LiDAR',
+      'Alto-falante Superior e Inferior (Estéreo)',
+      'Microfones de Chamada e Gravação',
+      'Conector de Carga / Dados USB-C / Lightning',
+      'Carregamento Sem Fio MagSafe / Qi',
+      'Botões Laterais e Chave / Botão de Ação',
+      'Motor Taptic (Vibração)',
+      'Wi-Fi, Bluetooth e AirDrop',
+      'Rede 5G / 4G e Chip / eSIM',
+      'GPS, Bússola e Giroscópio',
+      'Sensor de Proximidade e Luz Ambiente',
+      'Carcaça e Vedação Original',
+      'Verificação de Umidade Interna (Negativo)',
+      'Desbloqueio de Operadora (Anatel)',
+      'Conta iCloud / Buscar iPhone Removida',
+      'Teste de Estresse Térmico e CPU',
+      'Higienização Completa UV-C'
+    ];
+
+    function buildWhatsAppLinkForSeminovo(item) {
+      const installment = Math.round(item.cardPrice / 12);
+      const msg = `Olá AURA! Estou interessado neste seminovo e gostaria de ver um vídeo real:\n• Modelo: ${item.name} ${item.storage}\n• Cor: ${item.color}\n• Saúde da Bateria: ${item.battery}%\n• Estado: ${item.condition}\n• Preço à vista (Pix): ${formatBRL(item.pixPrice)}\n• Parcelado: 12x de ${formatBRL(installment)} (Total ${formatBRL(item.cardPrice)})\n• Ref. Interna: ${item.sku}`;
+      return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function renderSeminovos() {
+      const modelVal = document.getElementById('filter-model').value;
+      const batVal = parseInt(document.getElementById('filter-battery').value, 10);
+      const condVal = document.getElementById('filter-condition').value;
+      const sortVal = document.getElementById('filter-sort').value;
+
+      let filtered = SEMINOVOS_DATA.filter((item) => {
+        if (modelVal !== 'all' && item.model !== modelVal) return false;
+        if (item.battery < batVal) return false;
+        if (condVal !== 'all' && item.condition !== condVal) return false;
+        return true;
+      });
+
+      if (sortVal === 'price-asc') {
+        filtered.sort((a, b) => a.pixPrice - b.pixPrice);
+      } else if (sortVal === 'battery-desc') {
+        filtered.sort((a, b) => b.battery - a.battery);
+      }
+
+      document.getElementById('seminovos-count').textContent = `${filtered.length} aparelho(s) disponível(is) para envio imediato`;
+
+      const grid = document.getElementById('seminovos-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-16 rounded-3xl bg-[#0D0D10] border border-white/10">
+            <p class="text-zinc-300 font-medium">Nenhum seminovo encontrado com esses filtros.</p>
+            <button type="button" onclick="resetFilters()" class="mt-4 px-5 py-2 rounded-full bg-white text-black text-xs font-semibold">Ver todo o estoque</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((item) => {
+        const isGreenBat = item.battery >= 90;
+        const batColor = isGreenBat ? 'bg-emerald-500' : 'bg-amber-400';
+        const batText = isGreenBat ? 'text-emerald-400' : 'text-amber-300';
+        const badgeStyle = item.condition === 'Como Novo'
+          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+          : item.condition === 'Excelente'
+            ? 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+            : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+
+        const installment = Math.round(item.cardPrice / 12);
+
+        return `
+          <article class="apple-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <!-- Visual estilizado do aparelho -->
+              <div class="relative h-44 rounded-2xl bg-gradient-to-b from-white/[0.05] to-black/60 border border-white/[0.06] flex items-center justify-center overflow-hidden mb-5">
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-semibold border ${badgeStyle}">
+                  ${item.condition}
+                </span>
+                <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-medium bg-black/60 text-zinc-300 border border-white/10">
+                  ${item.storage}
+                </span>
+
+                <!-- Silhueta estilizada do iPhone na cor real -->
+                <div class="w-20 h-36 rounded-[18px] border-2 border-white/25 shadow-2xl relative flex flex-col p-2" style="background: linear-gradient(145deg, ${item.colorHex}, #0d0d10);">
+                  <div class="w-8 h-8 rounded-lg bg-black/45 border border-white/15 p-1 grid grid-cols-2 gap-0.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-zinc-900 border border-zinc-500"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-zinc-900 border border-zinc-500"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-zinc-900 border border-zinc-500"></span>
+                  </div>
+                  <div class="mt-auto mx-auto w-3.5 h-3.5 rounded-full bg-white/10"></div>
+                </div>
+              </div>
+
+              <!-- Título e cor -->
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-lg font-bold text-white leading-tight">${item.name}</h3>
+                  <p class="text-xs text-zinc-400 mt-0.5">${item.color} • ${item.storage}</p>
+                </div>
+              </div>
+
+              <!-- Barra visual de Saúde da Bateria -->
+              <div class="mt-4">
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                  <span class="text-zinc-400">Saúde da Bateria</span>
+                  <span class="font-bold ${batText}">${item.battery}%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                  <div class="h-full rounded-full ${batColor}" style="width: ${item.battery}%"></div>
+                </div>
+              </div>
+
+              <!-- Bloco transparente Detalhes & Avarias -->
+              <div class="mt-4 p-3 rounded-2xl bg-white/[0.03] border border-white/[0.07]">
+                <span class="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Detalhes & Avarias</span>
+                <p class="text-xs text-zinc-300 leading-relaxed">${item.details}</p>
+              </div>
+
+              <!-- Checklist de Procedência -->
+              <div class="mt-4 flex flex-wrap gap-1.5 text-[10px] text-zinc-300">
+                <span class="px-2 py-1 rounded-lg bg-white/[0.05] border border-white/[0.06]">✓ Face ID OK</span>
+                <span class="px-2 py-1 rounded-lg bg-white/[0.05] border border-white/[0.06]">✓ True Tone OK</span>
+                <span class="px-2 py-1 rounded-lg bg-white/[0.05] border border-white/[0.06]">✓ Peças 100% Originais</span>
+                <span class="px-2 py-1 rounded-lg bg-white/[0.05] border border-white/[0.06]">✓ Garantia 90 dias</span>
+                <span class="px-2 py-1 rounded-lg bg-white/[0.05] border border-white/[0.06]">✓ Nota Fiscal</span>
+              </div>
+            </div>
+
+            <!-- Preço e Ações -->
+            <div class="mt-5 pt-4 border-t border-white/[0.08]">
+              <div class="flex items-baseline justify-between">
+                <div>
+                  <span class="text-[10px] uppercase tracking-wider text-emerald-400 font-semibold">À vista no Pix</span>
+                  <div class="text-2xl font-bold text-white tracking-tight">${formatBRL(item.pixPrice)}</div>
+                </div>
+                <div class="text-right">
+                  <span class="text-[11px] text-zinc-400">ou 12x de ${formatBRL(installment)}</span>
+                </div>
+              </div>
+
+              <div class="mt-4 flex flex-col gap-2">
+                <a href="${buildWhatsAppLinkForSeminovo(item)}" target="_blank" rel="noopener noreferrer" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold text-center transition-all shadow-lg shadow-emerald-500/15">
+                  Pedir vídeo no WhatsApp
+                </a>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" onclick="openLaudoModal('${item.id}')" class="py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-white transition-colors">
+                    Ver Laudo Técnico
+                  </button>
+                  <button type="button" onclick="addToBag('${item.id}', 'seminovo')" class="py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-white transition-colors">
+                    + Sacola
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function resetFilters() {
+      document.getElementById('filter-model').value = 'all';
+      document.getElementById('filter-battery').value = '0';
+      document.getElementById('filter-condition').value = 'all';
+      document.getElementById('filter-sort').value = 'price-asc';
+      renderSeminovos();
+    }
+
+    /* ========================================================================
+       4. MODAL DE LAUDO TÉCNICO (30 PONTOS)
+       ======================================================================== */
+    function openLaudoModal(id) {
+      const item = SEMINOVOS_DATA.find((x) => x.id === id);
+      if (!item) return;
+
+      document.getElementById('laudo-title').textContent = `${item.name} ${item.storage} — ${item.color}`;
+      document.getElementById('laudo-subtitle').textContent = `Bateria ${item.battery}% • Estado: ${item.condition} • ${item.imeiStatus}`;
+      document.getElementById('laudo-summary-box').innerHTML = `<strong class="text-white">Observação do técnico:</strong> ${item.details}`;
+      document.getElementById('laudo-checklist').innerHTML = LAUDO_30_PONTOS.map((pt) => `
+        <div class="flex items-center gap-2 p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.06] text-zinc-200">
+          <span class="text-emerald-400 font-bold">✓</span>
+          <span>${pt}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('laudo-whatsapp-btn').href = buildWhatsAppLinkForSeminovo(item);
+
+      const modal = document.getElementById('laudo-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLaudoModal() {
+      const modal = document.getElementById('laudo-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /* ========================================================================
+       5. SIMULADOR DE TRADE-IN
+       ======================================================================== */
+    const TRADE_IN_BASE = {
+      '16 Pro Max': 6500,
+      '16 Pro': 5700,
+      '15 Pro Max': 5150,
+      '15 Pro': 4450,
+      '15': 3450,
+      '14 Pro Max': 3950,
+      '14 Pro': 3450,
+      '13 Pro': 2750,
+      '13': 2150,
+      '12': 1550
+    };
+
+    function updateTradeIn() {
+      const model = document.getElementById('ti-model').value;
+      const storage = document.getElementById('ti-storage').value;
+      const battery = document.getElementById('ti-battery').value;
+      const condition = document.getElementById('ti-condition').value;
+
+      let value = TRADE_IN_BASE[model] || 2000;
+
+      if (storage === '256GB') value += 250;
+      if (storage === '512GB') value += 550;
+      if (storage === '1TB') value += 850;
+
+      if (battery === '95') value += 150;
+      if (battery === '85') value -= 200;
+      if (battery === '80') value -= 450;
+
+      if (condition === 'marcas-leves') value -= 250;
+      if (condition === 'detalhes') value -= 650;
+
+      value = Math.max(800, Math.round(value / 50) * 50);
+
+      document.getElementById('ti-result-value').textContent = formatBRL(value);
+
+      const condLabel = condition === 'impecavel' ? 'Impecável' : condition === 'marcas-leves' ? 'Marcas leves' : 'Com detalhes';
+      const msg = `Olá AURA! Fiz uma simulação de Trade-In no site:\n• Aparelho: iPhone ${model} ${storage}\n• Bateria: ${battery}%+\n• Estado: ${condLabel}\n• Estimativa exibida: ${formatBRL(value)}\nGostaria de confirmar a avaliação!`;
+      document.getElementById('ti-whatsapp-btn').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+    }
+
+    /* ========================================================================
+       6. LACRADOS • 1 ANO DE GARANTIA APPLE
+       ======================================================================== */
+    const LACRADOS_DATA = [
+      {
+        id: 'lac-1',
+        sku: 'AUR-NEW-18PM-256',
+        name: 'iPhone 18 Pro Max',
+        spec: '256 GB • Titânio Grau 5 • Chip A20 Pro',
+        pixPrice: 9890,
+        cardPrice: 10890,
+        colors: [
+          { name: 'Burgundy Titanium', hex: '#6E2634' },
+          { name: 'Black Titanium', hex: '#1C1C1F' },
+          { name: 'Natural Titanium', hex: '#A8A49B' },
+          { name: 'Desert Titanium', hex: '#C6A78C' }
+        ],
+        selectedColor: 0,
+        icon: '📱'
+      },
+      {
+        id: 'lac-2',
+        sku: 'AUR-NEW-MBA-M4',
+        name: 'MacBook Air M4',
+        spec: '13.6" Liquid Retina • 16 GB RAM • 512 GB SSD',
+        pixPrice: 9490,
+        cardPrice: 10490,
+        colors: [
+          { name: 'Meia-Noite', hex: '#1E2430' },
+          { name: 'Estelar', hex: '#DFD7C8' },
+          { name: 'Cinza-Espacial', hex: '#5E6066' }
+        ],
+        selectedColor: 0,
+        icon: '💻'
+      },
+      {
+        id: 'lac-3',
+        sku: 'AUR-NEW-AWU3',
+        name: 'Apple Watch Ultra 3',
+        spec: '49 mm • Titânio • GPS + Cellular',
+        pixPrice: 6890,
+        cardPrice: 7590,
+        colors: [
+          { name: 'Titânio Preto', hex: '#1F1F23' },
+          { name: 'Titânio Natural', hex: '#B5B0A6' }
+        ],
+        selectedColor: 0,
+        icon: '⌚'
+      },
+      {
+        id: 'lac-4',
+        sku: 'AUR-NEW-APP3',
+        name: 'AirPods Pro 3',
+        spec: 'Cancelamento Ativo 2x • Estojo USB-C MagSafe',
+        pixPrice: 1890,
+        cardPrice: 2090,
+        colors: [
+          { name: 'Branco', hex: '#F5F5F7' }
+        ],
+        selectedColor: 0,
+        icon: '🎧'
+      }
+    ];
+
+    function selectLacradoColor(id, colorIdx) {
+      const item = LACRADOS_DATA.find((x) => x.id === id);
+      if (!item) return;
+      item.selectedColor = colorIdx;
+      renderLacrados();
+    }
+
+    function renderLacrados() {
+      const grid = document.getElementById('lacrados-grid');
+      grid.innerHTML = LACRADOS_DATA.map((item) => {
+        const activeColor = item.colors[item.selectedColor];
+        const installment = Math.round(item.cardPrice / 12);
+        const waMsg = `Olá AURA! Estou interessado neste produto novo (lacrado):\n• Produto: ${item.name} (${activeColor.name})\n• Especificação: ${item.spec}\n• Preço à vista (Pix): ${formatBRL(item.pixPrice)}\n• Parcelado: 12x de ${formatBRL(installment)} (Total ${formatBRL(item.cardPrice)})\n• Ref. Interna: ${item.sku}`;
+        const waHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMsg)}`;
+
+        return `
+          <article class="apple-card rounded-3xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="h-36 rounded-2xl bg-gradient-to-b from-white/[0.05] to-black/50 border border-white/[0.06] flex flex-col items-center justify-center relative mb-4">
+                <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-zinc-200 border border-white/10">Lacrado</span>
+                <span class="text-4xl mb-1">${item.icon}</span>
+                <span class="text-[11px] text-zinc-400">${activeColor.name}</span>
+              </div>
+
+              <h3 class="text-lg font-bold text-white">${item.name}</h3>
+              <p class="text-xs text-zinc-400 mt-1">${item.spec}</p>
+
+              <!-- Seletor de cor -->
+              <div class="mt-4 flex items-center gap-2">
+                ${item.colors.map((c, idx) => `
+                  <button type="button" onclick="selectLacradoColor('${item.id}', ${idx})" title="${c.name}" class="w-5 h-5 rounded-full transition-transform hover:scale-110 ${idx === item.selectedColor ? 'ring-2 ring-white ring-offset-2 ring-offset-[#111114]' : 'ring-1 ring-white/25'}" style="background-color: ${c.hex};"></button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-white/[0.08]">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-400 font-semibold">No Pix</div>
+              <div class="text-2xl font-bold text-white">${formatBRL(item.pixPrice)}</div>
+              <div class="text-[11px] text-zinc-400">ou 12x de ${formatBRL(installment)}</div>
+
+              <div class="mt-4 flex flex-col gap-2">
+                <button type="button" onclick="addToBag('${item.id}', 'lacrado')" class="w-full py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-black text-xs font-semibold transition-colors">
+                  Adicionar à Sacola
+                </button>
+                <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-white text-xs font-medium text-center transition-colors">
+                  Chamar no WhatsApp
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    /* ========================================================================
+       7. SACOLA LATERAL (DRAWER) INTEGRADA AO WHATSAPP
+       ======================================================================== */
+    let bag = [];
+
+    function addToBag(id, type) {
+      let entry = null;
+      if (type === 'seminovo') {
+        const item = SEMINOVOS_DATA.find((x) => x.id === id);
+        if (!item) return;
+        entry = {
+          uid: `${type}-${id}-${Date.now()}`,
+          sku: item.sku,
+          title: `${item.name} ${item.storage}`,
+          subtitle: `Seminovo (${item.condition}) • ${item.color} • Bateria ${item.battery}%`,
+          price: item.pixPrice,
+          cardPrice: item.cardPrice
+        };
+      } else {
+        const item = LACRADOS_DATA.find((x) => x.id === id);
+        if (!item) return;
+        const colorName = item.colors[item.selectedColor].name;
+        entry = {
+          uid: `${type}-${id}-${Date.now()}`,
+          sku: item.sku,
+          title: item.name,
+          subtitle: `Novo Lacrado • ${colorName}`,
+          price: item.pixPrice,
+          cardPrice: item.cardPrice
+        };
+      }
+
+      bag.push(entry);
+      renderBag();
+      showToast(`${entry.title} adicionado à sacola.`);
+    }
+
+    function removeFromBag(uid) {
+      bag = bag.filter((x) => x.uid !== uid);
+      renderBag();
+    }
+
+    function renderBag() {
+      const countEl = document.getElementById('bag-count');
+      if (countEl) countEl.textContent = bag.length;
+
+      const listEl = document.getElementById('bag-items');
+      const totalEl = document.getElementById('bag-total');
+      const checkoutBtn = document.getElementById('bag-checkout-btn');
+      if (!listEl || !totalEl || !checkoutBtn) return;
+
+      if (bag.length === 0) {
+        listEl.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-12 text-zinc-500">
+            <p class="text-sm font-medium text-zinc-300">Sua sacola está vazia</p>
+            <p class="text-xs mt-1 max-w-xs">Adicione seminovos ou lacrados para enviar sua lista de interesse de uma vez pelo WhatsApp.</p>
+          </div>
+        `;
+        totalEl.textContent = formatBRL(0);
+        checkoutBtn.disabled = true;
+        return;
+      }
+
+      const total = bag.reduce((sum, item) => sum + item.price, 0);
+      totalEl.textContent = formatBRL(total);
+      checkoutBtn.disabled = false;
+
+      listEl.innerHTML = bag.map((item) => `
+        <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 flex items-start justify-between gap-3">
+          <div>
+            <div class="text-sm font-semibold text-white">${item.title}</div>
+            <div class="text-[11px] text-zinc-400 mt-0.5">${item.subtitle}</div>
+            <div class="text-sm font-bold text-emerald-400 mt-1.5">${formatBRL(item.price)} <span class="text-[10px] font-normal text-zinc-500">no Pix</span></div>
+          </div>
+          <button type="button" onclick="removeFromBag('${item.uid}')" class="text-xs text-zinc-500 hover:text-rose-400 transition-colors p-1" aria-label="Remover item">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function openBag() {
+      document.getElementById('bag-overlay').classList.remove('hidden');
+      document.getElementById('bag-drawer').classList.remove('translate-x-full');
+    }
+
+    function closeBag() {
+      document.getElementById('bag-overlay').classList.add('hidden');
+      document.getElementById('bag-drawer').classList.add('translate-x-full');
+    }
+
+    function checkoutBagWhatsApp() {
+      if (bag.length === 0) return;
+      const totalPix = bag.reduce((sum, item) => sum + item.price, 0);
+      const totalCard = bag.reduce((sum, item) => sum + (item.cardPrice || item.price), 0);
+      const totalInstallment = Math.round(totalCard / 12);
+      const lines = bag.map((item, i) => {
+        const inst = Math.round((item.cardPrice || item.price) / 12);
+        return `${i + 1}. ${item.title} — ${item.subtitle}\n   Pix: ${formatBRL(item.price)} | 12x de ${formatBRL(inst)} | Ref: ${item.sku}`;
+      }).join('\n\n');
+      const msg = `Olá AURA! Montei minha lista de interesse no site:\n\n${lines}\n\nTotal à vista no Pix: ${formatBRL(totalPix)}\nTotal parcelado: 12x de ${formatBRL(totalInstallment)} (${formatBRL(totalCard)})\nPodemos prosseguir com o atendimento?`;
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    /* ========================================================================
+       8. INICIALIZAÇÃO GLOBAL (WINDOW ONLOAD)
+       ======================================================================== */
+    window.onload = function () {
+      initScrollyVideo();
+      animateVideoScrub();
+      updateScrollytelling();
+
+      window.addEventListener('scroll', onScrollOptimized, { passive: true });
+
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      if (mobileMenuBtn && mobileMenu) {
+        mobileMenuBtn.addEventListener('click', () => {
+          const isOpen = !mobileMenu.classList.contains('hidden');
+          mobileMenu.classList.toggle('hidden');
+          mobileMenuBtn.setAttribute('aria-expanded', String(!isOpen));
+        });
+        document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileMenu.classList.add('hidden');
+            mobileMenuBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      ['filter-model', 'filter-battery', 'filter-condition', 'filter-sort'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', renderSeminovos);
+      });
+      const resetBtn = document.getElementById('reset-filters-btn');
+      if (resetBtn) resetBtn.addEventListener('click', resetFilters);
+
+      ['ti-model', 'ti-storage', 'ti-battery', 'ti-condition'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', updateTradeIn);
+      });
+
+      const closeLaudoBtn = document.getElementById('close-laudo-btn');
+      const laudoModal = document.getElementById('laudo-modal');
+      if (closeLaudoBtn) closeLaudoBtn.addEventListener('click', closeLaudoModal);
+      if (laudoModal) {
+        laudoModal.addEventListener('click', (e) => {
+          if (e.target.id === 'laudo-modal') closeLaudoModal();
+        });
+      }
+
+      const openBagBtn = document.getElementById('open-bag-btn');
+      const closeBagBtn = document.getElementById('close-bag-btn');
+      const bagOverlay = document.getElementById('bag-overlay');
+      const bagCheckoutBtn = document.getElementById('bag-checkout-btn');
+      if (openBagBtn) openBagBtn.addEventListener('click', openBag);
+      if (closeBagBtn) closeBagBtn.addEventListener('click', closeBag);
+      if (bagOverlay) bagOverlay.addEventListener('click', closeBag);
+      if (bagCheckoutBtn) bagCheckoutBtn.addEventListener('click', checkoutBagWhatsApp);
+
+      renderSeminovos();
+      updateTradeIn();
+      renderLacrados();
+      renderBag();
+    };
+  </script>
+</body>
+</html>
