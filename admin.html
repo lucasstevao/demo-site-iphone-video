@@ -312,6 +312,7 @@
           </label>
 
           <p id="photo-upload-status" class="hidden mt-2 text-[11px] text-emerald-300 text-center animate-pulse"></p>
+          <div id="photo-upload-error" class="hidden mt-2 p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-[11px] text-rose-200 leading-relaxed"></div>
 
           <div id="f-photos-grid" class="mt-3 grid grid-cols-3 sm:grid-cols-5 gap-2.5 empty:hidden">
             <!-- Miniaturas das fotos via JS -->
@@ -436,44 +437,14 @@
       'Higienização Completa UV-C'
     ];
 
-    function renderLaudoCheckboxes(selectedList = null) {
-      const container = document.getElementById('f-laudo-list');
-      if (!container) return;
-      const useAll = !Array.isArray(selectedList);
-
-      container.innerHTML = LAUDO_OPTIONS.map((label, idx) => {
-        const checked = useAll ? true : selectedList.includes(label);
-        return `
-          <label class="flex items-start gap-2.5 p-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.06] cursor-pointer transition-colors">
-            <input type="checkbox" class="laudo-checkbox mt-0.5 w-4 h-4 rounded accent-emerald-500 shrink-0" value="${label.replace(/"/g, '&quot;')}" ${checked ? 'checked' : ''} onchange="updateLaudoCounter()" />
-            <span class="text-[11px] text-zinc-200 leading-snug">${label}</span>
-          </label>
-        `;
-      }).join('');
-
-      updateLaudoCounter();
-    }
-
-    function updateLaudoCounter() {
-      const all = document.querySelectorAll('.laudo-checkbox');
-      const checked = document.querySelectorAll('.laudo-checkbox:checked');
-      const el = document.getElementById('laudo-selected-count');
-      if (!el) return;
-      el.textContent = `${checked.length} de ${all.length} itens aprovados`;
-      el.className = checked.length === all.length
-        ? 'text-[11px] text-emerald-400'
-        : 'text-[11px] text-amber-300';
-    }
-
-    function toggleAllLaudoCheckboxes(state) {
-      document.querySelectorAll('.laudo-checkbox').forEach((cb) => {
-        cb.checked = state;
-      });
-      updateLaudoCounter();
-    }
-
-    function getSelectedLaudo() {
-      return Array.from(document.querySelectorAll('.laudo-checkbox:checked')).map((cb) => cb.value);
+    function normalizePhotoUrl(url) {
+      if (!url) return '';
+      const str = String(url).trim();
+      const lh3Match = str.match(/lh3\.googleusercontent\.com\/d\/([^=?/]+)/);
+      if (lh3Match) return `https://drive.google.com/thumbnail?id=${lh3Match[1]}&sz=w1200`;
+      const driveMatch = str.match(/drive\.google\.com\/file\/d\/([^/?]+)/);
+      if (driveMatch) return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w1200`;
+      return str;
     }
 
     const formatBRL = (v) =>
@@ -736,7 +707,7 @@
         const laudoCount = Array.isArray(item.laudo) ? item.laudo.length : LAUDO_30_PONTOS.length;
 
         const thumbHtml = photos.length > 0
-          ? `<img src="${photos[0]}" alt="${item.name}" class="w-11 h-11 rounded-xl object-cover border border-white/15 shrink-0 bg-black" onerror="this.style.display='none'" />`
+          ? `<img src="${normalizePhotoUrl(photos[0])}" referrerpolicy="no-referrer" alt="${item.name}" class="w-11 h-11 rounded-xl object-cover border border-white/15 shrink-0 bg-black" onerror="this.style.display='none'" />`
           : `<span class="w-4 h-4 rounded-full border border-white/25 shrink-0 mt-1" style="background:${item.colorHex || '#252529'}"></span>`;
 
         return `
@@ -888,7 +859,7 @@
       if (!grid) return;
       grid.innerHTML = currentPhotos.map((url, idx) => `
         <div class="relative group aspect-square rounded-xl overflow-hidden bg-black border ${idx === 0 ? 'border-emerald-400' : 'border-white/15'}">
-          <img src="${url}" alt="Foto ${idx + 1}" class="w-full h-full object-cover" />
+          <img src="${normalizePhotoUrl(url)}" referrerpolicy="no-referrer" alt="Foto ${idx + 1}" class="w-full h-full object-cover" />
           ${idx === 0
             ? '<span class="absolute top-1 left-1 px-1.5 py-0.5 rounded-md bg-emerald-500 text-black text-[9px] font-bold">Capa</span>'
             : `<button type="button" onclick="setCoverPhoto(${idx})" title="Definir como capa" class="absolute top-1 left-1 px-1.5 py-0.5 rounded-md bg-black/75 hover:bg-white hover:text-black text-white text-[9px] font-semibold transition-colors">★ Capa</button>`
@@ -923,11 +894,19 @@
 
       const toProcess = files.slice(0, availableSlots);
       const statusEl = document.getElementById('photo-upload-status');
+      const errorEl = document.getElementById('photo-upload-error');
       const saveBtn = document.getElementById('save-item-btn');
 
       isUploadingPhotos = true;
       saveBtn.disabled = true;
       statusEl.classList.remove('hidden');
+      if (errorEl) {
+        errorEl.classList.add('hidden');
+        errorEl.textContent = '';
+      }
+
+      let uploadedCount = 0;
+      let lastError = '';
 
       try {
         for (let i = 0; i < toProcess.length; i++) {
@@ -937,6 +916,7 @@
           if (IS_DEMO_MODE) {
             const { dataUrl } = await compressImageFile(file, 640, 0.72);
             currentPhotos.push(dataUrl);
+            uploadedCount++;
             renderPhotosGrid();
             continue;
           }
@@ -957,15 +937,31 @@
           }
 
           if (res.ok && res.url) {
-            currentPhotos.push(res.url);
+            currentPhotos.push(normalizePhotoUrl(res.url));
+            uploadedCount++;
             renderPhotosGrid();
           } else {
-            showToast(res.error || 'Erro ao enviar uma das fotos.');
+            lastError = res.error || 'Erro desconhecido ao enviar foto para o servidor.';
           }
         }
-        showToast('Foto(s) adicionada(s)! Clique em "Salvar no Estoque".');
-      } catch (_) {
-        showToast('Erro ao processar imagem. Tente novamente.');
+
+        if (lastError && errorEl) {
+          errorEl.textContent = lastError;
+          errorEl.classList.remove('hidden');
+        }
+
+        if (uploadedCount > 0) {
+          showToast(`${uploadedCount} foto(s) adicionada(s)! Clique em "Salvar no Estoque".`);
+        } else if (lastError) {
+          showToast('Não foi possível enviar a foto. Veja o aviso em vermelho.');
+        }
+      } catch (err) {
+        const msg = 'Erro de conexão ao enviar foto: ' + (err && err.message ? err.message : 'tente novamente.');
+        if (errorEl) {
+          errorEl.textContent = msg;
+          errorEl.classList.remove('hidden');
+        }
+        showToast('Erro ao processar imagem.');
       } finally {
         isUploadingPhotos = false;
         saveBtn.disabled = false;
@@ -1019,6 +1015,8 @@
       document.getElementById('f-color-hex').value = '#C6A78C';
       document.getElementById('f-battery').value = 95;
       currentPhotos = [];
+      const errEl = document.getElementById('photo-upload-error');
+      if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
       renderPhotosGrid();
       renderLaudoCheckboxes(null); // Todos marcados por padrão
       openItemModal();
@@ -1040,7 +1038,9 @@
       document.getElementById('f-card').value = item.cardPrice;
       document.getElementById('f-sku').value = item.sku || '';
       document.getElementById('f-details').value = item.details || '';
-      currentPhotos = Array.isArray(item.photos) ? [...item.photos] : [];
+      currentPhotos = Array.isArray(item.photos) ? item.photos.map(normalizePhotoUrl) : [];
+      const errEl = document.getElementById('photo-upload-error');
+      if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
       renderPhotosGrid();
       renderLaudoCheckboxes(Array.isArray(item.laudo) ? item.laudo : null);
       openItemModal();
