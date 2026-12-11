@@ -819,7 +819,7 @@
   <script>
     const WHATSAPP_NUMBER = '5511999999999';
     // Cole aqui a mesma URL (/exec) do Google Apps Script usada no admin.html para puxar o estoque ao vivo
-    const INVENTORY_API_URL = 'https://script.google.com/macros/s/AKfycbzy2MKyzK-q_sNnz2PYk1gEhQ7DmNYWYTD036g_M4PFZogdE48Fb6XEvykBXdfVJUid/exec';
+    const INVENTORY_API_URL = '';
 
     // Utilitário de formatação BRL
     const formatBRL = (value) =>
@@ -1251,8 +1251,32 @@
     ];
 
     // Sincroniza o estoque ao vivo com a API segura (Google Sheets) sem expor a planilha
+    function renderSeminovosSkeleton() {
+      const countEl = document.getElementById('seminovos-count');
+      const grid = document.getElementById('seminovos-grid');
+      if (countEl) countEl.textContent = 'Sincronizando estoque ao vivo...';
+      if (!grid) return;
+      grid.innerHTML = Array.from({ length: 3 }).map(() => `
+        <div class="apple-card rounded-3xl p-5 sm:p-6 animate-pulse">
+          <div class="h-44 rounded-2xl bg-white/[0.06] mb-5"></div>
+          <div class="h-5 w-2/3 rounded-lg bg-white/[0.08]"></div>
+          <div class="h-3 w-1/2 rounded-lg bg-white/[0.05] mt-2"></div>
+          <div class="h-2 w-full rounded-full bg-white/[0.06] mt-5"></div>
+          <div class="h-16 w-full rounded-2xl bg-white/[0.04] mt-4"></div>
+          <div class="h-10 w-full rounded-xl bg-white/[0.08] mt-6"></div>
+        </div>
+      `).join('');
+    }
+
     async function loadLiveInventory() {
-      if (!INVENTORY_API_URL) return;
+      if (!INVENTORY_API_URL) {
+        renderSeminovos();
+        return;
+      }
+
+      // Mostra skeleton elegante em vez dos 6 itens fictícios do template
+      renderSeminovosSkeleton();
+
       try {
         const res = await fetch(`${INVENTORY_API_URL}?action=public_inventory&_=${Date.now()}`);
         const data = await res.json();
@@ -1269,9 +1293,22 @@
           }
 
           renderSeminovos();
+          return;
         }
       } catch (_) {
-        // Em caso de falha temporária de rede, mantém o estoque padrão sem quebrar a página
+        // Se houver erro de rede, exibe aviso limpo em vez de estoque falso
+      }
+
+      const countEl = document.getElementById('seminovos-count');
+      const grid = document.getElementById('seminovos-grid');
+      if (countEl) countEl.textContent = 'Não foi possível carregar o estoque agora.';
+      if (grid) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-14 rounded-3xl bg-[#0D0D10] border border-white/10">
+            <p class="text-zinc-300 text-sm">Não conseguimos conectar ao estoque ao vivo neste momento.</p>
+            <button type="button" onclick="loadLiveInventory()" class="mt-4 px-5 py-2.5 rounded-full bg-white text-black text-xs font-semibold">Tentar novamente</button>
+          </div>
+        `;
       }
     }
 
@@ -1800,7 +1837,6 @@
       if (bagOverlay) bagOverlay.addEventListener('click', closeBag);
       if (bagCheckoutBtn) bagCheckoutBtn.addEventListener('click', checkoutBagWhatsApp);
 
-      renderSeminovos();
       loadLiveInventory();
       updateTradeIn();
       renderLacrados();
