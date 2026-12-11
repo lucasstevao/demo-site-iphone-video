@@ -1091,6 +1091,26 @@
       }
 
       // No mobile, oculta o botão flutuante do WhatsApp enquanto estiver no palco do vídeo
+      const waBtn = document.getElementById('floating-wa-btn');
+      if (waBtn) {
+        if (window.innerWidth <= 768 && scrollProgress < 0.96) {
+          waBtn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+        } else {
+          waBtn.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+        }
+      }
+    }
+
+    function onScrollOptimized() {
+      if (!scrollTicking) {
+        scrollTicking = true;
+        requestAnimationFrame(() => {
+          updateScrollytelling();
+          scrollTicking = false;
+        });
+      }
+    }
+
     // Motor híbrido bidirecional:
     // • Descendo: reprodução nativa na GPU (60fps) + captura passiva de quadros em cache
     // • Subindo: desenha instantaneamente do cache no <canvas> (60fps reais, zero travamento de H.264)
