@@ -58,11 +58,11 @@
       position: relative;
       height: 260vh;
       width: 100%;
-      /* Gradiente de estúdio que acompanha o tom off-white do vídeo sem degrau */
-      background: radial-gradient(circle at 50% 45%, #F8F8F8 0%, #F3F3F6 55%, #E9E9EE 100%);
+      /* Mesmo branco puro do fundo do vídeo para fusão invisível */
+      background: #FFFFFF;
     }
 
-    /* Transição suave em gradiente do palco claro para a loja escura abaixo */
+    /* Transição suave em gradiente do palco branco para a loja escura abaixo */
     #scrolly-stage::after {
       content: "";
       position: absolute;
@@ -72,7 +72,7 @@
       height: 110px;
       pointer-events: none;
       z-index: 25;
-      background: linear-gradient(180deg, rgba(233, 233, 238, 0) 0%, rgba(5, 5, 7, 0.35) 65%, #050507 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(5, 5, 7, 0.35) 65%, #050507 100%);
     }
 
     .sticky-viewport {
@@ -82,7 +82,7 @@
       height: 100vh;
       height: 100dvh;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 48%, #F8F8F8 0%, #F4F4F6 54%, #EAEAEF 100%);
+      background: #FFFFFF;
     }
 
     /* CAMADA 1 (z-index: 1): Vídeo sincronizado com o Scroll */
@@ -94,23 +94,22 @@
       align-items: center;
       justify-content: center;
       padding-top: 28px;
-      background: radial-gradient(circle at 50% 48%, #F8F8F8 0%, #F4F4F6 54%, #EAEAEF 100%);
+      background: #FFFFFF;
     }
 
     #scrolly-video {
       width: auto;
       height: auto;
-      max-width: min(76vw, 760px);
-      max-height: 64vh;
+      max-width: min(80vw, 820px);
+      max-height: 66vh;
       object-fit: contain;
       display: block;
       pointer-events: none;
       transform: translate3d(0, 0, 0);
       will-change: transform;
-      filter: brightness(1.02) contrast(1.02);
-      /* Dissolve amplamente as bordas do vídeo no gradiente de estúdio */
-      -webkit-mask-image: radial-gradient(ellipse 84% 86% at 50% 50%, #000 66%, rgba(0, 0, 0, 0.55) 82%, transparent 100%);
-      mask-image: radial-gradient(ellipse 84% 86% at 50% 50%, #000 66%, rgba(0, 0, 0, 0.55) 82%, transparent 100%);
+      /* mix-blend-mode: multiply + leve ganho de branco elimina 100% qualquer borda retangular do MP4 */
+      mix-blend-mode: multiply;
+      filter: brightness(1.03) contrast(1.03);
     }
 
     /* CAMADA 2 (z-index: 10): Camada de Blur clara no topo para leitura perfeita do Hero */
@@ -124,7 +123,7 @@
       z-index: 10;
       backdrop-filter: blur(14px) saturate(110%);
       -webkit-backdrop-filter: blur(14px) saturate(110%);
-      background: linear-gradient(180deg, rgba(246, 246, 248, 0.94) 0%, rgba(246, 246, 248, 0.72) 54%, rgba(246, 246, 248, 0) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.78) 54%, rgba(255, 255, 255, 0) 100%);
       mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 58%, rgba(0, 0, 0, 0) 100%);
       -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 58%, rgba(0, 0, 0, 0) 100%);
       will-change: opacity;
@@ -218,8 +217,8 @@
         align-items: center;
       }
       #scrolly-video {
-        max-width: 82vw;
-        max-height: 40dvh;
+        max-width: 94vw;
+        max-height: 46dvh;
       }
       #hero-step-0 {
         padding-top: 76px;
