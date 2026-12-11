@@ -105,12 +105,12 @@
       justify-content: center;
       transform: translate3d(0, 0, 0);
       will-change: transform;
-      /* mix-blend-mode: multiply + leve ganho de branco elimina 100% qualquer borda retangular do MP4 */
+      /* mix-blend-mode: multiply + leve ganho de branco elimina 100% qualquer borda retangular */
       mix-blend-mode: multiply;
       filter: brightness(1.03) contrast(1.03);
     }
 
-    #scrolly-video {
+    #scrolly-canvas {
       width: auto;
       height: auto;
       max-width: min(80vw, 820px);
@@ -120,14 +120,14 @@
       pointer-events: none;
     }
 
-    #scrolly-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+    #scrolly-video {
+      width: auto;
+      height: auto;
+      max-width: min(80vw, 820px);
+      max-height: 66vh;
       object-fit: contain;
+      display: none;
       pointer-events: none;
-      opacity: 0;
     }
 
     /* CAMADA 2 (z-index: 10): Camada de Blur clara no topo para leitura perfeita do Hero */
@@ -234,6 +234,7 @@
         padding-top: 0;
         align-items: center;
       }
+      #scrolly-canvas,
       #scrolly-video {
         max-width: 94vw;
         max-height: 46dvh;
@@ -289,19 +290,18 @@
 <body class="bg-black text-[#F5F5F7] selection:bg-zinc-700/70 selection:text-white">
 
   <!-- ========================================================================
-       NAVBAR GLASSMORPHISM FIXA (DESKTOP + MOBILE)
+       NAVBAR FIXA (GLASSMORPHISM APPLE)
        ======================================================================== -->
-  <header class="fixed top-0 left-0 right-0 z-50 bg-zinc-950/80 backdrop-blur-xl border-b border-white/10">
+  <header class="fixed top-0 left-0 right-0 z-50 bg-black/75 backdrop-blur-xl border-b border-white/[0.08]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <!-- Logo -->
+      <!-- Marca -->
       <a href="#scrolly-stage" class="flex items-center gap-2.5 group">
-        <span class="w-7 h-7 rounded-full bg-white text-black font-bold text-xs flex items-center justify-center group-hover:scale-105 transition-transform">A</span>
-        <span class="text-sm font-semibold tracking-[0.22em] text-white">AURA</span>
+        <span class="w-7 h-7 rounded-full bg-white text-black font-bold text-xs flex items-center justify-center tracking-tighter group-hover:scale-105 transition-transform">A</span>
+        <span class="text-sm sm:text-base font-semibold tracking-[0.22em] text-white">AURA</span>
       </a>
 
-      <!-- Links Desktop -->
-      <nav class="hidden md:flex items-center gap-7 text-xs font-medium text-zinc-300">
-        <a href="#scrolly-stage" class="hover:text-white transition-colors">iPhone 18 Pro Max</a>
+      <!-- Navegação Desktop -->
+      <nav class="hidden md:flex items-center gap-8 text-xs font-medium text-zinc-300">
         <a href="#seminovos" class="hover:text-white transition-colors">Seminovos</a>
         <a href="#trade-in" class="hover:text-white transition-colors">Trade-In</a>
         <a href="#lacrados" class="hover:text-white transition-colors">Lacrados</a>
@@ -310,15 +310,15 @@
 
       <!-- Ações (Sacola + Menu Mobile) -->
       <div class="flex items-center gap-2.5">
-        <button id="open-bag-btn" type="button" class="relative inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition-colors" aria-label="Abrir sacola">
+        <button id="open-bag-btn" type="button" class="relative inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/[0.08] hover:bg-white/[0.15] border border-white/10 text-xs font-medium text-white transition-all" aria-label="Abrir sacola">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z"/>
           </svg>
           <span class="hidden sm:inline">Sacola</span>
-          <span id="bag-count" class="min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-500 text-black text-[10px] font-bold inline-flex items-center justify-center">0</span>
+          <span id="bag-count" class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-500 text-black text-[10px] font-bold">0</span>
         </button>
 
-        <button id="mobile-menu-btn" type="button" aria-expanded="false" aria-label="Abrir menu" class="md:hidden w-9 h-9 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 flex items-center justify-center text-white transition-colors">
+        <button id="mobile-menu-btn" type="button" aria-label="Abrir menu" aria-expanded="false" class="md:hidden w-10 h-10 rounded-full bg-white/[0.08] hover:bg-white/[0.15] border border-white/10 flex items-center justify-center text-white transition-colors">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
           </svg>
@@ -327,42 +327,40 @@
     </div>
 
     <!-- Menu Mobile -->
-    <div id="mobile-menu" class="hidden md:hidden bg-zinc-950/95 backdrop-blur-xl border-t border-white/10 px-4 py-4 space-y-1">
-      <a href="#scrolly-stage" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-zinc-200 hover:bg-white/10">iPhone 18 Pro Max</a>
-      <a href="#seminovos" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-zinc-200 hover:bg-white/10">Seminovos Certificados</a>
-      <a href="#trade-in" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-zinc-200 hover:bg-white/10">Trade-In (Troca)</a>
-      <a href="#lacrados" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-zinc-200 hover:bg-white/10">Lacrados Apple</a>
-      <a href="#sobre-nos" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-zinc-200 hover:bg-white/10">Sobre Nós</a>
+    <div id="mobile-menu" class="hidden md:hidden bg-[#0A0A0D]/95 backdrop-blur-2xl border-t border-white/10 px-4 py-4">
+      <nav class="flex flex-col gap-1 text-sm font-medium text-zinc-200">
+        <a href="#seminovos" class="mobile-nav-link px-4 py-3 rounded-2xl hover:bg-white/[0.06] transition-colors">Seminovos Certificados</a>
+        <a href="#trade-in" class="mobile-nav-link px-4 py-3 rounded-2xl hover:bg-white/[0.06] transition-colors">Simulador de Trade-In</a>
+        <a href="#lacrados" class="mobile-nav-link px-4 py-3 rounded-2xl hover:bg-white/[0.06] transition-colors">Lacrados Apple</a>
+        <a href="#sobre-nos" class="mobile-nav-link px-4 py-3 rounded-2xl hover:bg-white/[0.06] transition-colors">Sobre Nós</a>
+      </nav>
     </div>
   </header>
 
   <!-- ========================================================================
-       SEÇÃO 1: HERO SCROLLYTELLING POR VÍDEO + KEYFRAMES (STICKY VIEWPORT)
+       SEÇÃO 1: HERO SCROLLYTELLING POR SEQUÊNCIA DE IMAGENS + KEYFRAMES
        ======================================================================== -->
-  <section id="scrolly-stage" aria-label="Destaque em Vídeo iPhone 18 Pro Max Titânio Vinho">
+  <section id="scrolly-stage" aria-label="Destaque Interativo iPhone 18 Pro Max Titânio Vinho">
     <div class="sticky-viewport">
 
-      <!-- CAMADA 1 (z-index: 1): Vídeo controlado quadro a quadro pelo Scroll -->
+      <!-- CAMADA 1 (z-index: 1): Sequência de imagens WebP em Canvas (60fps ida e volta) -->
       <div id="scrolly-video-wrap">
         <div id="scrolly-media-box">
+          <canvas id="scrolly-canvas" aria-label="Animação quadro a quadro iPhone 18 Pro Max Titânio Vinho"></canvas>
+          <!-- Fallback automático para vídeo caso a pasta ./frames/ ainda não tenha sido enviada -->
           <video
             id="scrolly-video"
             muted
             playsinline
             webkit-playsinline
-            preload="auto"
-            aria-label="Animação interativa iPhone 18 Pro Max Titânio Vinho"
+            preload="metadata"
+            aria-hidden="true"
           >
-            <!-- Salve o seu vídeo como iphone_video.mp4 na mesma pasta do index.html -->
             <source src="./iphone_video.mp4" type="video/mp4" />
-            <source src="./video.mp4" type="video/mp4" />
-            <source src="./iphone_18_pro_max.mp4" type="video/mp4" />
           </video>
-          <!-- Canvas sobreposto 1:1 para retorno (scroll up) 100% fluido sem travar o decodificador MP4 -->
-          <canvas id="scrolly-canvas" aria-hidden="true"></canvas>
         </div>
 
-        <!-- Fallback visual elegante caso o arquivo .mp4 ainda não esteja na mesma pasta -->
+        <!-- Fallback visual elegante caso nem a pasta ./frames/ nem o .mp4 existam ainda -->
         <div id="video-fallback" class="hidden flex-col items-center justify-center text-center px-6">
           <div class="w-40 h-80 sm:w-48 sm:h-96 rounded-[36px] border-4 border-[#4A1822] shadow-2xl relative flex flex-col p-4" style="background: linear-gradient(155deg, #6E2634 0%, #4E1824 55%, #381019 100%);">
             <div class="w-28 h-16 rounded-2xl bg-black/25 border border-white/15 p-2 flex items-center justify-between">
@@ -379,12 +377,12 @@
             <div class="mt-auto mb-auto mx-auto w-8 h-8 rounded-full bg-black/15"></div>
           </div>
           <p class="mt-5 text-xs text-zinc-500 max-w-xs">
-            Para ver o vídeo em movimento com scroll, salve o arquivo como <code class="px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-800 font-semibold">iphone_video.mp4</code> na mesma pasta do <code class="px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-800 font-semibold">index.html</code>.
+            Envie a pasta <code class="px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-800 font-semibold">frames/</code> (gerada no extrator) na mesma pasta do <code class="px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-800 font-semibold">index.html</code> para ativar a sequência 60fps.
           </p>
         </div>
       </div>
 
-      <!-- CAMADA 2 (z-index: 10): Camada de Blur clara acima do vídeo e abaixo do Título -->
+      <!-- CAMADA 2 (z-index: 10): Camada de Blur clara acima do palco e abaixo do Título -->
       <div id="hero-top-blur" aria-hidden="true"></div>
 
       <!-- CAMADA 3 (z-index: 20): Conteúdo de Texto do Hero sobre a faixa de blur -->
@@ -856,176 +854,193 @@
     }
 
     /* ========================================================================
-       1. MOTOR DE SCROLLYTELLING POR VÍDEO + KEYFRAMES (FLUIDEZ 60FPS IDA E VOLTA)
+       1. MOTOR DE SCROLLYTELLING POR SEQUÊNCIA DE IMAGENS (PADRÃO APPLE 60FPS)
        ======================================================================== */
-    let scrollyVideo = null;
+    const SEQUENCE_CONFIG = {
+      folder: './frames/',
+      prefix: 'frame_',
+      extension: '.webp',
+      padLength: 3,
+      frameCount: 100
+    };
+
     let scrollyCanvas = null;
     let scrollyCtx = null;
     let scrollyMediaBox = null;
+    let scrollyVideo = null;
+    let sequenceImages = [];
+    let sequenceReady = false;
+    let fallbackVideoMode = false;
     let videoDuration = 0;
-    let videoReady = false;
+
     let scrollProgress = 0;
-    let targetVideoTime = 0;
-    let virtualTime = 0;
+    let targetFrame = 0;
+    let currentFrame = 0;
+    let lastRenderedFrame = -1;
     let isHeroVisible = true;
     let scrollTicking = false;
 
-    // Cache leve de quadros capturados durante a descida para tornar a subida (scroll up) 60fps sem seek
-    let frameCache = [];
-    let cacheSlots = 90;
-    let cacheW = 0;
-    let cacheH = 0;
-    let usingCanvas = false;
-    let lastDrawnSlot = -1;
-    let lastFallbackSeekAt = 0;
-
-    function showCanvasLayer(show) {
-      if (usingCanvas === show) return;
-      usingCanvas = show;
-      if (scrollyCanvas) scrollyCanvas.style.opacity = show ? '1' : '0';
-      if (scrollyVideo) scrollyVideo.style.opacity = show ? '0' : '1';
+    function getFrameUrl(index) {
+      const num = String(index + 1).padStart(SEQUENCE_CONFIG.padLength, '0');
+      return `${SEQUENCE_CONFIG.folder}${SEQUENCE_CONFIG.prefix}${num}${SEQUENCE_CONFIG.extension}`;
     }
 
-    function captureCurrentFrame(time) {
-      if (!videoReady || !scrollyVideo || scrollyVideo.readyState < 2 || !cacheW || !cacheH) return;
-      const slot = Math.max(0, Math.min(cacheSlots - 1, Math.round((time / videoDuration) * (cacheSlots - 1))));
-      if (frameCache[slot]) return;
-      try {
-        const off = document.createElement('canvas');
-        off.width = cacheW;
-        off.height = cacheH;
-        const ctx = off.getContext('2d', { alpha: false });
-        ctx.drawImage(scrollyVideo, 0, 0, cacheW, cacheH);
-        frameCache[slot] = off;
-      } catch (_) {}
-    }
+    function drawSequenceFrame(index) {
+      if (!scrollyCtx || !scrollyCanvas || sequenceImages.length === 0) return;
+      const clamped = Math.max(0, Math.min(SEQUENCE_CONFIG.frameCount - 1, index));
+      let img = sequenceImages[clamped];
 
-    function findNearestCachedSlot(time) {
-      if (!videoDuration || frameCache.length === 0) return -1;
-      const ideal = Math.max(0, Math.min(cacheSlots - 1, Math.round((time / videoDuration) * (cacheSlots - 1))));
-      if (frameCache[ideal]) return ideal;
-      const maxSearch = Math.max(4, Math.round(cacheSlots * 0.08));
-      for (let offset = 1; offset <= maxSearch; offset++) {
-        if (ideal - offset >= 0 && frameCache[ideal - offset]) return ideal - offset;
-        if (ideal + offset < cacheSlots && frameCache[ideal + offset]) return ideal + offset;
+      // Se o frame exato ainda estiver carregando, usa o frame mais próximo já em memória
+      if (!img || !img.complete || img.naturalWidth === 0) {
+        for (let offset = 1; offset < SEQUENCE_CONFIG.frameCount; offset++) {
+          const prev = clamped - offset >= 0 ? sequenceImages[clamped - offset] : null;
+          if (prev && prev.complete && prev.naturalWidth > 0) { img = prev; break; }
+          const next = clamped + offset < SEQUENCE_CONFIG.frameCount ? sequenceImages[clamped + offset] : null;
+          if (next && next.complete && next.naturalWidth > 0) { img = next; break; }
+        }
       }
-      return -1;
-    }
 
-    function drawCachedSlot(slot) {
-      if (slot < 0 || !frameCache[slot] || !scrollyCtx) return false;
-      if (lastDrawnSlot !== slot) {
-        scrollyCtx.drawImage(frameCache[slot], 0, 0, cacheW, cacheH);
-        lastDrawnSlot = slot;
+      if (!img || !img.complete || img.naturalWidth === 0) return;
+
+      if (scrollyCanvas.width !== img.naturalWidth || scrollyCanvas.height !== img.naturalHeight) {
+        scrollyCanvas.width = img.naturalWidth;
+        scrollyCanvas.height = img.naturalHeight;
       }
-      return true;
+
+      scrollyCtx.clearRect(0, 0, scrollyCanvas.width, scrollyCanvas.height);
+      scrollyCtx.drawImage(img, 0, 0, scrollyCanvas.width, scrollyCanvas.height);
+      lastRenderedFrame = clamped;
     }
 
-    function initScrollyVideo() {
-      scrollyVideo = document.getElementById('scrolly-video');
-      scrollyCanvas = document.getElementById('scrolly-canvas');
-      scrollyMediaBox = document.getElementById('scrolly-media-box');
+    // Carregamento inteligente em 2 fases:
+    // Fase 1: Keyframes principais (a cada 4 quadros) para resposta imediata ao rolar
+    // Fase 2: Quadros intermediários em segundo plano para fluidez total 60fps
+    function preloadSequenceFrames() {
+      sequenceImages = new Array(SEQUENCE_CONFIG.frameCount);
+      const priorityQueue = [];
+      const secondaryQueue = [];
+
+      for (let i = 0; i < SEQUENCE_CONFIG.frameCount; i++) {
+        if (i === 0) continue;
+        if (i % 4 === 0 || i === SEQUENCE_CONFIG.frameCount - 1) {
+          priorityQueue.push(i);
+        } else {
+          secondaryQueue.push(i);
+        }
+      }
+
+      const fullQueue = [...priorityQueue, ...secondaryQueue];
+      let cursor = 0;
+      const concurrency = window.innerWidth <= 768 ? 4 : 6;
+
+      function loadNext() {
+        if (cursor >= fullQueue.length) return;
+        const idx = fullQueue[cursor++];
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = () => {
+          sequenceImages[idx] = img;
+          if (Math.round(currentFrame) === idx) {
+            drawSequenceFrame(idx);
+          }
+          loadNext();
+        };
+        img.onerror = loadNext;
+        img.src = getFrameUrl(idx);
+      }
+
+      for (let c = 0; c < concurrency; c++) {
+        loadNext();
+      }
+    }
+
+    function activateVideoOrVisualFallback() {
       const fallback = document.getElementById('video-fallback');
-      if (!scrollyVideo) return;
-
-      if (scrollyCanvas) {
-        scrollyCtx = scrollyCanvas.getContext('2d', { alpha: false });
+      if (!scrollyVideo) {
+        if (scrollyMediaBox) scrollyMediaBox.classList.add('hidden');
+        if (fallback) { fallback.classList.remove('hidden'); fallback.classList.add('flex'); }
+        return;
       }
 
+      if (scrollyCanvas) scrollyCanvas.style.display = 'none';
+      scrollyVideo.style.display = 'block';
       scrollyVideo.muted = true;
       scrollyVideo.playsInline = true;
 
-      const onReady = () => {
+      const onVideoReady = () => {
         if (scrollyVideo.duration && !isNaN(scrollyVideo.duration)) {
           videoDuration = scrollyVideo.duration;
-          videoReady = true;
-          scrollyVideo.classList.remove('hidden');
-          if (scrollyMediaBox) scrollyMediaBox.classList.remove('hidden');
-          if (fallback) {
-            fallback.classList.add('hidden');
-            fallback.classList.remove('flex');
-          }
-
-          // Configura dimensões leves do cache de quadros mantendo proporção exata do vídeo
-          if (scrollyVideo.videoWidth > 0 && scrollyVideo.videoHeight > 0 && !cacheW) {
-            const isMobile = window.innerWidth <= 768;
-            cacheSlots = isMobile ? 85 : 110;
-            const maxW = isMobile ? 540 : 840;
-            const scale = Math.min(1, maxW / scrollyVideo.videoWidth);
-            cacheW = Math.round(scrollyVideo.videoWidth * scale);
-            cacheH = Math.round(scrollyVideo.videoHeight * scale);
-            if (scrollyCanvas) {
-              scrollyCanvas.width = cacheW;
-              scrollyCanvas.height = cacheH;
-            }
-            frameCache = new Array(cacheSlots);
-          }
-
-          // Garante exibição imediata do primeiro frame e já guarda o quadro 0 no cache
+          fallbackVideoMode = true;
           scrollyVideo.pause();
-          captureCurrentFrame(0);
           updateScrollytelling();
         }
       };
 
-      scrollyVideo.addEventListener('loadedmetadata', onReady);
-      scrollyVideo.addEventListener('loadeddata', onReady);
+      scrollyVideo.addEventListener('loadedmetadata', onVideoReady);
+      scrollyVideo.addEventListener('loadeddata', onVideoReady);
+      scrollyVideo.load();
 
-      // Se nenhuma fonte de vídeo for encontrada (ex.: preview isolado), exibe o fallback limpo
-      const sources = scrollyVideo.querySelectorAll('source');
-      let failedSources = 0;
-      const showFallbackIfNeeded = () => {
-        if (!videoReady && fallback) {
-          if (scrollyMediaBox) scrollyMediaBox.classList.add('hidden');
-          fallback.classList.remove('hidden');
-          fallback.classList.add('flex');
-        }
-      };
-      sources.forEach((src) => {
-        src.addEventListener('error', () => {
-          failedSources++;
-          if (failedSources >= sources.length) showFallbackIfNeeded();
-        });
-      });
       setTimeout(() => {
-        if (!videoReady && scrollyVideo.readyState === 0) showFallbackIfNeeded();
-      }, 1800);
-
-      // Destrava decodificação de frames no iOS Safari no primeiro toque
-      const unlockIOSVideo = () => {
-        if (!scrollyVideo || !videoReady) return;
-        const playPromise = scrollyVideo.play();
-        if (playPromise && typeof playPromise.then === 'function') {
-          playPromise.then(() => {
-            scrollyVideo.pause();
-            scrollyVideo.currentTime = targetVideoTime;
-            captureCurrentFrame(targetVideoTime);
-          }).catch(() => {});
+        if (!fallbackVideoMode && !sequenceReady) {
+          if (scrollyMediaBox) scrollyMediaBox.classList.add('hidden');
+          if (fallback) {
+            fallback.classList.remove('hidden');
+            fallback.classList.add('flex');
+          }
         }
-        window.removeEventListener('touchstart', unlockIOSVideo);
-      };
-      window.addEventListener('touchstart', unlockIOSVideo, { passive: true, once: true });
+      }, 1500);
+    }
 
-      // Pausa o loop quando o usuário já rolou para a loja abaixo
+    async function initScrollySequence() {
+      scrollyCanvas = document.getElementById('scrolly-canvas');
+      scrollyMediaBox = document.getElementById('scrolly-media-box');
+      scrollyVideo = document.getElementById('scrolly-video');
+      if (!scrollyCanvas) return;
+
+      scrollyCtx = scrollyCanvas.getContext('2d', { alpha: false });
+
+      // Tenta ler manifest.json gerado automaticamente pelo extrator (opcional)
+      try {
+        const res = await fetch(`${SEQUENCE_CONFIG.folder}manifest.json`, { cache: 'no-cache' });
+        if (res.ok) {
+          const manifest = await res.json();
+          if (manifest.frameCount) SEQUENCE_CONFIG.frameCount = manifest.frameCount;
+          if (manifest.extension) SEQUENCE_CONFIG.extension = manifest.extension;
+          if (manifest.prefix) SEQUENCE_CONFIG.prefix = manifest.prefix;
+          if (manifest.padLength) SEQUENCE_CONFIG.padLength = manifest.padLength;
+        }
+      } catch (_) {}
+
+      // Carrega o quadro 0 imediatamente para abrir a tela instantaneamente
+      const firstImg = new Image();
+      firstImg.decoding = 'async';
+      firstImg.onload = () => {
+        sequenceImages = new Array(SEQUENCE_CONFIG.frameCount);
+        sequenceImages[0] = firstImg;
+        sequenceReady = true;
+        drawSequenceFrame(0);
+        preloadSequenceFrames();
+        updateScrollytelling();
+      };
+      firstImg.onerror = () => {
+        // Se ./frames/ ainda não foi enviado, cai suavemente no vídeo ou fallback visual
+        activateVideoOrVisualFallback();
+      };
+      firstImg.src = getFrameUrl(0);
+
+      // Pausa o loop de animação quando o usuário já desceu para a loja
       const stageEl = document.getElementById('scrolly-stage');
       if ('IntersectionObserver' in window && stageEl) {
         const observer = new IntersectionObserver(
-          (entries) => {
-            isHeroVisible = entries[0].isIntersecting;
-            if (!isHeroVisible && scrollyVideo && !scrollyVideo.paused) {
-              scrollyVideo.pause();
-            }
-          },
-          { rootMargin: '120px 0px' }
+          (entries) => { isHeroVisible = entries[0].isIntersecting; },
+          { rootMargin: '140px 0px' }
         );
         observer.observe(stageEl);
       }
-
-      if (scrollyVideo.readyState >= 1) onReady();
     }
 
     /* ========================================================================
-       2. CONTROLE DOS KEYFRAMES DO SCROLLYTELLING (60FPS)
+       2. CONTROLE DOS KEYFRAMES DO SCROLLYTELLING (60FPS IDA E VOLTA)
        ======================================================================== */
     function updateScrollytelling() {
       const stage = document.getElementById('scrolly-stage');
@@ -1035,10 +1050,8 @@
       const rawProgress = maxScroll > 0 ? -rect.top / maxScroll : 0;
       scrollProgress = Math.max(0, Math.min(1, rawProgress));
 
-      // Mapeia o progresso do scroll (0..1) para o tempo exato do vídeo
-      if (videoReady && videoDuration > 0) {
-        targetVideoTime = scrollProgress * Math.max(0.05, videoDuration - 0.06);
-      }
+      // Mapeia o progresso do scroll (0..1) para o quadro exato da sequência
+      targetFrame = scrollProgress * (SEQUENCE_CONFIG.frameCount - 1);
 
       // Keyframe 0: Hero inicial some suavemente nos primeiros 15% do scroll
       const fadeEnd = 0.15;
@@ -1058,7 +1071,7 @@
         heroTextEl.style.visibility = heroFactor <= 0.01 ? 'hidden' : 'visible';
       }
 
-      // Keyframes 1, 2 e 3 sincronizados com as cenas do vídeo
+      // Keyframes 1, 2 e 3 sincronizados com as cenas da sequência
       const ch1 = document.getElementById('scrolly-chapter-1');
       const ch2 = document.getElementById('scrolly-chapter-2');
       const ch3 = document.getElementById('scrolly-chapter-3');
@@ -1078,11 +1091,9 @@
       });
 
       // No mobile, move o bloco de mídia suavemente para baixo no Hero e para a metade superior nos capítulos
-      // garantindo que o texto do Hero, os cartões e a barra de keyframes nunca se sobreponham
       if (scrollyMediaBox) {
         if (window.innerWidth <= 768) {
           const t = Math.max(0, Math.min(1, scrollProgress / 0.18));
-          // De +11vh (abaixo do título Hero) para -15vh (acima do card do capítulo)
           const shiftVh = 11 - t * 26;
           scrollyMediaBox.style.transform = `translate3d(0, ${shiftVh.toFixed(2)}vh, 0)`;
         } else {
@@ -1090,7 +1101,7 @@
         }
       }
 
-      // No mobile, oculta o botão flutuante do WhatsApp enquanto estiver no palco do vídeo
+      // No mobile, oculta o botão flutuante do WhatsApp enquanto estiver no palco inicial
       const waBtn = document.getElementById('floating-wa-btn');
       if (waBtn) {
         if (window.innerWidth <= 768 && scrollProgress < 0.96) {
@@ -1111,109 +1122,32 @@
       }
     }
 
-    // Motor híbrido bidirecional:
-    // • Descendo: reprodução nativa na GPU (60fps) + captura passiva de quadros em cache
-    // • Subindo: desenha instantaneamente do cache no <canvas> (60fps reais, zero travamento de H.264)
-    function animateVideoScrub() {
-      requestAnimationFrame(animateVideoScrub);
+    // Loop 60fps com suavização (Lerp) — instantâneo para frente e para trás, zero peso na CPU
+    function animateSequenceScrub() {
+      requestAnimationFrame(animateSequenceScrub);
 
-      if (!isHeroVisible || !videoReady || !scrollyVideo) return;
+      if (!isHeroVisible) return;
 
-      const videoNow = scrollyVideo.currentTime || 0;
-      if (!usingCanvas) {
-        virtualTime = videoNow;
-        if (!scrollyVideo.paused) {
-          captureCurrentFrame(videoNow);
-        }
-      }
-
-      const diff = targetVideoTime - virtualTime;
-
-      // 1. Descendo o scroll (para frente): reprodução nativa acelerada proporcional ao scroll
-      if (diff > 0.03) {
-        if (usingCanvas) {
-          // Sincroniza o vídeo para a posição atual antes de voltar do canvas para o vídeo nativo
-          if (Math.abs(videoNow - virtualTime) > 0.12) {
-            if (!scrollyVideo.seeking) {
-              try { scrollyVideo.currentTime = virtualTime; } catch (_) {}
-            }
-            // Mantém o canvas fluindo enquanto o vídeo alinha o frame
-            virtualTime += diff * 0.25;
-            const slot = findNearestCachedSlot(virtualTime);
-            if (slot !== -1) drawCachedSlot(slot);
-            return;
-          }
-          if (!scrollyVideo.seeking) {
-            showCanvasLayer(false);
-          } else {
-            return;
-          }
+      if (sequenceReady) {
+        const diff = targetFrame - currentFrame;
+        if (Math.abs(diff) > 0.02) {
+          currentFrame += diff * 0.22;
+        } else {
+          currentFrame = targetFrame;
         }
 
-        const vDiff = targetVideoTime - (scrollyVideo.currentTime || 0);
-        if (vDiff > 1.8) {
-          if (!scrollyVideo.seeking) {
-            scrollyVideo.pause();
-            try { scrollyVideo.currentTime = targetVideoTime; } catch (_) {}
-            captureCurrentFrame(targetVideoTime);
-          }
-        } else if (vDiff > 0.025) {
-          const rate = Math.min(4.0, Math.max(0.4, vDiff * 6.5));
-          if (Math.abs(scrollyVideo.playbackRate - rate) > 0.08) {
-            try { scrollyVideo.playbackRate = rate; } catch (_) {}
-          }
-          if (scrollyVideo.paused) {
-            const p = scrollyVideo.play();
-            if (p && typeof p.catch === 'function') {
-              p.catch(() => {
-                if (!scrollyVideo.seeking) {
-                  try { scrollyVideo.currentTime = targetVideoTime; } catch (_) {}
-                }
-              });
-            }
-          }
+        const frameIdx = Math.round(currentFrame);
+        if (frameIdx !== lastRenderedFrame) {
+          drawSequenceFrame(frameIdx);
         }
         return;
       }
 
-      // 2. Chegou no ponto exato do scroll: pausa suavemente
-      if (diff >= -0.03 && diff <= 0.03) {
-        if (!scrollyVideo.paused) {
-          scrollyVideo.pause();
-          captureCurrentFrame(scrollyVideo.currentTime || 0);
-        }
-        // Se estava no canvas após subir, alinha o vídeo silenciosamente em segundo plano para a próxima descida
-        if (usingCanvas && !scrollyVideo.seeking && Math.abs((scrollyVideo.currentTime || 0) - virtualTime) > 0.15) {
-          try { scrollyVideo.currentTime = virtualTime; } catch (_) {}
-        }
-        return;
-      }
-
-      // 3. Subindo o scroll (para trás): interpolação 60fps desenhando do cache no <canvas>
-      if (!scrollyVideo.paused) {
-        scrollyVideo.pause();
-        captureCurrentFrame(scrollyVideo.currentTime || 0);
-      }
-
-      virtualTime = Math.max(0, Math.min(videoDuration - 0.04, virtualTime + diff * 0.24));
-      const cachedSlot = findNearestCachedSlot(virtualTime);
-
-      if (cachedSlot !== -1 && drawCachedSlot(cachedSlot)) {
-        showCanvasLayer(true);
-      } else {
-        // Fallback raro (ex.: se o visitante clicou direto em "04 Câmeras" sem descer antes):
-        // faz seek com limite de frequência (máx. 1 a cada 110ms) para nunca travar a rolagem
-        const nowMs = performance.now();
-        if (!scrollyVideo.seeking && nowMs - lastFallbackSeekAt > 110) {
-          lastFallbackSeekAt = nowMs;
-          showCanvasLayer(false);
-          try {
-            if (typeof scrollyVideo.fastSeek === 'function') {
-              scrollyVideo.fastSeek(targetVideoTime);
-            } else {
-              scrollyVideo.currentTime = targetVideoTime;
-            }
-          } catch (_) {}
+      // Fallback simples caso ainda esteja rodando o .mp4 provisoriamente
+      if (fallbackVideoMode && scrollyVideo && videoDuration > 0 && !scrollyVideo.seeking) {
+        const desired = scrollProgress * Math.max(0.05, videoDuration - 0.05);
+        if (Math.abs((scrollyVideo.currentTime || 0) - desired) > 0.05) {
+          try { scrollyVideo.currentTime = desired; } catch (_) {}
         }
       }
     }
@@ -1786,8 +1720,8 @@
        8. INICIALIZAÇÃO GLOBAL (WINDOW ONLOAD)
        ======================================================================== */
     window.onload = function () {
-      initScrollyVideo();
-      animateVideoScrub();
+      initScrollySequence();
+      animateSequenceScrub();
       updateScrollytelling();
 
       window.addEventListener('scroll', onScrollOptimized, { passive: true });
