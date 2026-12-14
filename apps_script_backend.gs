@@ -161,8 +161,9 @@ function doGet(e) {
   const action = (e && e.parameter && e.parameter.action) || 'public_inventory';
   const props = PropertiesService.getScriptProperties();
 
-  if (action === 'auth_status') {
-    return jsonOut({ ok: true, hasPassword: !!props.getProperty(PROP_PASS_HASH) });
+  if (action === 'auth_status' || action === 'check_status') {
+    const hasPassword = !!props.getProperty(PROP_PASS_HASH);
+    return jsonOut({ ok: true, hasPassword, needsSetup: !hasPassword });
   }
 
   if (action === 'public_inventory') {

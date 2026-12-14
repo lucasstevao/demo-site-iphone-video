@@ -114,9 +114,13 @@
         </button>
       </form>
 
-      <div class="mt-4 text-center">
-        <button id="open-forgot-btn" type="button" class="text-xs font-medium text-emerald-400 hover:text-emerald-300 underline underline-offset-4 transition-colors">
+      <div class="mt-4 flex items-center justify-center gap-4 text-xs">
+        <button id="open-forgot-btn" type="button" class="font-medium text-emerald-400 hover:text-emerald-300 underline underline-offset-4 transition-colors">
           Esqueci minha senha
+        </button>
+        <span class="text-zinc-600">•</span>
+        <button id="open-setup-btn" type="button" class="font-medium text-zinc-300 hover:text-white underline underline-offset-4 transition-colors">
+          Primeiro acesso (Cadastrar)
         </button>
       </div>
 
@@ -724,7 +728,7 @@
 
       try {
         const status = await apiGet('check_status');
-        if (status.needsSetup) {
+        if (status.needsSetup || status.hasPassword === false) {
           showScreen('setup-screen');
           return;
         }
@@ -1669,6 +1673,10 @@
       forgotModal.classList.add('hidden');
       forgotModal.classList.remove('flex');
     }
+
+    document.getElementById('open-setup-btn')?.addEventListener('click', () => {
+      showScreen('setup-screen');
+    });
 
     document.getElementById('open-forgot-btn')?.addEventListener('click', () => {
       forgotStep1.classList.remove('hidden');
