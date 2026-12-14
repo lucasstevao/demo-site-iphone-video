@@ -15,6 +15,25 @@ const PROP_PASS_HASH = 'AURA_ADMIN_PASS_HASH';
 const PROP_TOKENS = 'AURA_ADMIN_TOKENS';
 const PROP_TRADEIN = 'AURA_TRADEIN_CONFIG_JSON';
 
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('AURA Admin')
+    .addItem('Resetar Senha do Painel Admin', 'resetAdminPasswordFromSheet')
+    .addToUi();
+}
+
+function resetAdminPasswordFromSheet() {
+  const props = PropertiesService.getScriptProperties();
+  props.deleteProperty(PROP_PASS_HASH);
+  props.deleteProperty(PROP_TOKENS);
+  // Limpa também chaves legadas caso existam de versões anteriores
+  const all = props.getProperties();
+  Object.keys(all).forEach(k => {
+    if (/pass|hash|salt|token/i.test(k)) props.deleteProperty(k);
+  });
+  SpreadsheetApp.getUi().alert('Senha resetada com sucesso! Recarregue a página /admin para criar uma nova senha.');
+}
+
 function jsonOut(obj) {
   return ContentService
     .createTextOutput(JSON.stringify(obj))
