@@ -345,3 +345,8 @@ function doPost(e) {
 
   return jsonOut({ ok: false, error: 'Ação POST desconhecida' });
 }
+
+function autorizarEmail() {
+  Logger.log('Email: ' + Session.getEffectiveUser().getEmail());
+  Logger.log('Cota MailApp: ' + MailApp.getRemainingDailyQuota());
+}
