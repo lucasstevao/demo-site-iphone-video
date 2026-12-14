@@ -123,7 +123,7 @@ const SEMINOVO_HEADERS = [
 ];
 
 const LACRADO_HEADERS = [
-  'id', 'sku', 'name', 'spec', 'pixPrice', 'cardPrice', 'colors', 'icon', 'status', 'updatedAt'
+  'id', 'sku', 'name', 'spec', 'pixPrice', 'cardPrice', 'colors', 'icon', 'photo', 'status', 'updatedAt'
 ];
 
 function getTradeInConfig() {
