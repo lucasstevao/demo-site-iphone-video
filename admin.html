@@ -114,11 +114,62 @@
         </button>
       </form>
 
-      <p class="mt-5 text-[11px] text-zinc-500 text-center leading-relaxed">
-        Protegido contra força bruta (bloqueio automático após 5 tentativas). Esqueceu a senha? Use o menu <strong class="text-zinc-400">🔐 AURA Estoque</strong> na sua planilha.
+      <div class="mt-4 text-center">
+        <button id="open-forgot-btn" type="button" class="text-xs font-medium text-emerald-400 hover:text-emerald-300 underline underline-offset-4 transition-colors">
+          Esqueci minha senha
+        </button>
+      </div>
+
+      <p class="mt-4 text-[11px] text-zinc-500 text-center leading-relaxed">
+        Recuperação segura com código de 6 dígitos enviado exclusivamente ao e-mail do proprietário da loja.
       </p>
     </div>
   </section>
+
+  <!-- MODAL: RECUPERAÇÃO SEGURA DE SENHA (OTP 6 DÍGITOS VIA E-MAIL) -->
+  <div id="forgot-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="w-full max-w-md panel-card rounded-3xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <span class="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-400">Recuperação Segura</span>
+          <h2 class="text-lg font-bold text-white">Redefinir senha</h2>
+        </div>
+        <button id="close-forgot-btn" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- Passo 1: Enviar código -->
+      <div id="forgot-step-1" class="space-y-4">
+        <p class="text-xs text-zinc-400 leading-relaxed">
+          Por segurança, enviaremos um <strong class="text-white">código único de 6 dígitos</strong> (válido por 10 minutos) exclusivamente para o e-mail Google proprietário da planilha da loja.
+        </p>
+        <div id="forgot-error-1" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs text-rose-200"></div>
+        <button id="send-otp-btn" type="button" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-sm transition-all">
+          Enviar código para meu e-mail
+        </button>
+      </div>
+
+      <!-- Passo 2: Confirmar código + Nova senha -->
+      <form id="forgot-step-2" class="hidden space-y-4">
+        <div id="forgot-sent-info" class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-200"></div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1">Código de 6 dígitos</label>
+          <input id="forgot-code" type="text" inputmode="numeric" maxlength="6" required placeholder="000000" class="w-full bg-[#18181D] border border-white/10 rounded-xl px-4 py-3 text-center text-lg font-mono tracking-[0.35em] text-white focus:outline-none focus:border-emerald-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1">Nova senha (mín. 6 caracteres)</label>
+          <input id="forgot-new-pass" type="password" minlength="6" required placeholder="••••••••" class="w-full bg-[#18181D] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1">Confirmar nova senha</label>
+          <input id="forgot-confirm-pass" type="password" minlength="6" required placeholder="••••••••" class="w-full bg-[#18181D] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-400" />
+        </div>
+        <div id="forgot-error-2" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs text-rose-200"></div>
+        <button id="confirm-otp-btn" type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-sm transition-all">
+          Redefinir senha e entrar
+        </button>
+      </form>
+    </div>
+  </div>
 
   <!-- ========================================================================
        TELA 3: DASHBOARD DE GESTÃO DE ESTOQUE
@@ -1604,6 +1655,93 @@
       showToast('Tabela Trade-In salva e sincronizada com o site!');
       if (!IS_DEMO_MODE && sessionToken) {
         try { await apiPost({ action: 'save_tradein_config', token: sessionToken, config: tradeInConfig }); } catch (_) {}
+      }
+    });
+
+    // === RECUPERAÇÃO SEGURA DE SENHA (OTP 6 DÍGITOS) ===
+    const forgotModal = document.getElementById('forgot-modal');
+    const forgotStep1 = document.getElementById('forgot-step-1');
+    const forgotStep2 = document.getElementById('forgot-step-2');
+    const forgotErr1 = document.getElementById('forgot-error-1');
+    const forgotErr2 = document.getElementById('forgot-error-2');
+
+    function closeForgotModal() {
+      forgotModal.classList.add('hidden');
+      forgotModal.classList.remove('flex');
+    }
+
+    document.getElementById('open-forgot-btn')?.addEventListener('click', () => {
+      forgotStep1.classList.remove('hidden');
+      forgotStep2.classList.add('hidden');
+      forgotErr1.classList.add('hidden');
+      forgotErr2.classList.add('hidden');
+      forgotModal.classList.remove('hidden');
+      forgotModal.classList.add('flex');
+    });
+    document.getElementById('close-forgot-btn')?.addEventListener('click', closeForgotModal);
+
+    document.getElementById('send-otp-btn')?.addEventListener('click', async () => {
+      const btn = document.getElementById('send-otp-btn');
+      forgotErr1.classList.add('hidden');
+      if (IS_DEMO_MODE) {
+        forgotErr1.textContent = 'No modo demonstração local, limpe o localStorage para resetar.';
+        forgotErr1.classList.remove('hidden');
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Enviando código...';
+      try {
+        const res = await apiPost({ action: 'request_password_reset' });
+        if (!res.ok) {
+          forgotErr1.textContent = res.error || 'Não foi possível enviar o código.';
+          forgotErr1.classList.remove('hidden');
+        } else {
+          document.getElementById('forgot-sent-info').textContent =
+            `Código enviado para ${res.maskedEmail || 'o e-mail do proprietário'}. Verifique sua caixa de entrada (ou spam).`;
+          forgotStep1.classList.add('hidden');
+          forgotStep2.classList.remove('hidden');
+        }
+      } catch (_) {
+        forgotErr1.textContent = 'Erro de conexão com o servidor da planilha.';
+        forgotErr1.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Enviar código para meu e-mail';
+      }
+    });
+
+    forgotStep2?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      forgotErr2.classList.add('hidden');
+      const code = document.getElementById('forgot-code').value.trim();
+      const p1 = document.getElementById('forgot-new-pass').value;
+      const p2 = document.getElementById('forgot-confirm-pass').value;
+      if (p1 !== p2) {
+        forgotErr2.textContent = 'As senhas não conferem.';
+        forgotErr2.classList.remove('hidden');
+        return;
+      }
+      const btn = document.getElementById('confirm-otp-btn');
+      btn.disabled = true;
+      btn.textContent = 'Verificando código...';
+      try {
+        const res = await apiPost({ action: 'confirm_password_reset', code, newPassword: p1 });
+        if (!res.ok) {
+          forgotErr2.textContent = res.error || 'Código inválido ou expirado.';
+          forgotErr2.classList.remove('hidden');
+        } else {
+          sessionToken = res.token;
+          localStorage.setItem('aura_admin_token', sessionToken);
+          closeForgotModal();
+          showToast('Senha redefinida com segurança!');
+          bootAdmin();
+        }
+      } catch (_) {
+        forgotErr2.textContent = 'Erro de conexão.';
+        forgotErr2.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Redefinir senha e entrar';
       }
     });
 

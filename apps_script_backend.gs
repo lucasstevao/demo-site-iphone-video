@@ -14,6 +14,7 @@ const SHEET_LACRADOS = 'Lacrados';
 const PROP_PASS_HASH = 'AURA_ADMIN_PASS_HASH';
 const PROP_TOKENS = 'AURA_ADMIN_TOKENS';
 const PROP_TRADEIN = 'AURA_TRADEIN_CONFIG_JSON';
+const PROP_RESET_OTP = 'AURA_RESET_OTP_JSON';
 
 function onOpen() {
   SpreadsheetApp.getUi()
@@ -26,12 +27,24 @@ function resetAdminPasswordFromSheet() {
   const props = PropertiesService.getScriptProperties();
   props.deleteProperty(PROP_PASS_HASH);
   props.deleteProperty(PROP_TOKENS);
-  // Limpa também chaves legadas caso existam de versões anteriores
+  props.deleteProperty(PROP_RESET_OTP);
   const all = props.getProperties();
   Object.keys(all).forEach(k => {
-    if (/pass|hash|salt|token/i.test(k)) props.deleteProperty(k);
+    if (/pass|hash|salt|token|otp/i.test(k)) props.deleteProperty(k);
   });
-  SpreadsheetApp.getUi().alert('Senha resetada com sucesso! Recarregue a página /admin para criar uma nova senha.');
+  try {
+    SpreadsheetApp.getUi().alert('Senha resetada com sucesso! Recarregue a página /admin para criar uma nova senha.');
+  } catch (_) {
+    Logger.log('Senha resetada com sucesso!');
+  }
+}
+
+function maskEmail(email) {
+  const parts = String(email || '').split('@');
+  if (parts.length !== 2) return '***';
+  const name = parts[0];
+  const visible = name.length <= 2 ? name[0] : name.slice(0, 2);
+  return visible + '***@' + parts[1];
 }
 
 function jsonOut(obj) {
@@ -183,6 +196,68 @@ function doPost(e) {
     if (!saved || sha256(String(body.password || '')) !== saved) {
       return jsonOut({ ok: false, error: 'Senha incorreta.' });
     }
+    return jsonOut({ ok: true, token: issueToken() });
+  }
+
+  // === RECUPERAÇÃO SEGURA DE SENHA (OTP 6 DÍGITOS VIA E-MAIL DO PROPRIETÁRIO) ===
+  if (action === 'request_password_reset') {
+    const ownerEmail = Session.getEffectiveUser().getEmail();
+    if (!ownerEmail) {
+      return jsonOut({ ok: false, error: 'E-mail do proprietário não disponível no Apps Script.' });
+    }
+    const existingRaw = props.getProperty(PROP_RESET_OTP);
+    if (existingRaw) {
+      try {
+        const existing = JSON.parse(existingRaw);
+        if (existing.createdAt && (Date.now() - existing.createdAt) < 60000) {
+          return jsonOut({ ok: false, error: 'Aguarde 1 minuto antes de solicitar outro código.' });
+        }
+      } catch (_) {}
+    }
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    const otpRecord = {
+      hash: sha256(code),
+      expiresAt: Date.now() + 10 * 60 * 1000, // 10 minutos
+      createdAt: Date.now(),
+      attempts: 0
+    };
+    props.setProperty(PROP_RESET_OTP, JSON.stringify(otpRecord));
+    MailApp.sendEmail({
+      to: ownerEmail,
+      subject: 'Código de recuperação — Painel Admin da Loja',
+      body: `Você solicitou a redefinição de senha do Painel Admin.\n\nSeu código de verificação (válido por 10 minutos): ${code}\n\nSe não foi você, ignore este e-mail — sua senha atual continua protegida.`
+    });
+    return jsonOut({ ok: true, maskedEmail: maskEmail(ownerEmail) });
+  }
+
+  if (action === 'confirm_password_reset') {
+    const raw = props.getProperty(PROP_RESET_OTP);
+    if (!raw) {
+      return jsonOut({ ok: false, error: 'Nenhum código ativo. Solicite um novo código.' });
+    }
+    let rec = {};
+    try { rec = JSON.parse(raw); } catch (_) {}
+    if (!rec.expiresAt || Date.now() > rec.expiresAt) {
+      props.deleteProperty(PROP_RESET_OTP);
+      return jsonOut({ ok: false, error: 'Código expirado. Solicite um novo código.' });
+    }
+    if ((rec.attempts || 0) >= 5) {
+      props.deleteProperty(PROP_RESET_OTP);
+      return jsonOut({ ok: false, error: 'Muitas tentativas incorretas. Solicite um novo código.' });
+    }
+    const code = String(body.code || '').trim();
+    if (sha256(code) !== rec.hash) {
+      rec.attempts = (rec.attempts || 0) + 1;
+      props.setProperty(PROP_RESET_OTP, JSON.stringify(rec));
+      return jsonOut({ ok: false, error: `Código incorreto (${5 - rec.attempts} tentativas restantes).` });
+    }
+    const newPass = String(body.newPassword || '');
+    if (newPass.length < 6) {
+      return jsonOut({ ok: false, error: 'A nova senha deve ter pelo menos 6 caracteres.' });
+    }
+    props.setProperty(PROP_PASS_HASH, sha256(newPass));
+    props.deleteProperty(PROP_RESET_OTP);
+    props.setProperty(PROP_TOKENS, '[]'); // Revoga sessões antigas
     return jsonOut({ ok: true, token: issueToken() });
   }
 
