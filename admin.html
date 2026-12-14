@@ -803,9 +803,7 @@
 
         sessionToken = res.token;
         sessionStorage.setItem('aura_admin_token', sessionToken);
-        allItems = res.items || [];
-        renderDashboard();
-        showScreen('dashboard-screen');
+        await bootAdmin();
         showToast('Senha criptografada no servidor! Painel liberado.');
       } catch (_) {
         errBox.textContent = 'Falha de conexão com o servidor.';
@@ -851,10 +849,8 @@
 
         sessionToken = res.token;
         sessionStorage.setItem('aura_admin_token', sessionToken);
-        allItems = res.items || [];
         document.getElementById('login-pass').value = '';
-        renderDashboard();
-        showScreen('dashboard-screen');
+        await bootAdmin();
       } catch (_) {
         errBox.textContent = 'Erro de conexão com o servidor.';
         errBox.classList.remove('hidden');
