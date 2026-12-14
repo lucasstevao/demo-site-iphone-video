@@ -1318,6 +1318,11 @@
         if (data && data.ok && Array.isArray(data.items)) {
           SEMINOVOS_DATA = data.items;
 
+          // Interliga Lacrados e Tabela Trade-In vindos do Painel Admin / Planilha
+          if (typeof applyDynamicStoreConfig === 'function') {
+            applyDynamicStoreConfig(data.lacrados, data.tradeIn);
+          }
+
           // Atualiza dinamicamente as opções do filtro de modelo com base no estoque vivo
           const modelSelect = document.getElementById('filter-model');
           if (modelSelect) {
@@ -1770,7 +1775,7 @@
     /* ========================================================================
        6. LACRADOS • 1 ANO DE GARANTIA APPLE
        ======================================================================== */
-    const LACRADOS_DATA = [
+    let LACRADOS_DATA = [
       {
         id: 'lac-1',
         sku: 'AUR-NEW-18PM-256',
@@ -1835,12 +1840,56 @@
       const item = LACRADOS_DATA.find((x) => x.id === id);
       if (!item) return;
       item.selectedColor = colorIdx;
+      applyDynamicStoreConfig(null, null);
       renderLacrados();
+    }
+
+    function applyDynamicStoreConfig(remoteLacrados, remoteTradeIn) {
+      // 1. Lacrados (prioridade: API -> localStorage -> padrão)
+      let lacList = Array.isArray(remoteLacrados) && remoteLacrados.length ? remoteLacrados : null;
+      if (!lacList) {
+        try {
+          const localLac = JSON.parse(localStorage.getItem('aura_lacrados_v1') || 'null');
+          if (Array.isArray(localLac) && localLac.length) lacList = localLac;
+        } catch (_) {}
+      }
+      if (lacList) {
+        LACRADOS_DATA = lacList
+          .filter(x => x.status !== 'Esgotado')
+          .map(x => ({ ...x, selectedColor: x.selectedColor || 0, colors: Array.isArray(x.colors) && x.colors.length ? x.colors : [{ name: 'Padrão', hex: '#27272a' }] }));
+        renderLacrados();
+      }
+
+      // 2. Trade-In por loja (prioridade: API -> localStorage -> padrão)
+      let tiCfg = (remoteTradeIn && remoteTradeIn.base) ? remoteTradeIn : null;
+      if (!tiCfg) {
+        try {
+          const localTi = JSON.parse(localStorage.getItem('aura_tradein_v1') || 'null');
+          if (localTi && localTi.base) tiCfg = localTi;
+        } catch (_) {}
+      }
+      if (tiCfg) {
+        Object.keys(TRADE_IN_BASE).forEach(k => delete TRADE_IN_BASE[k]);
+        Object.assign(TRADE_IN_BASE, tiCfg.base);
+        if (tiCfg.storageBonus) Object.assign(TRADE_IN_STORAGE_BONUS, tiCfg.storageBonus);
+        if (tiCfg.batteryMult) Object.assign(TRADE_IN_BATTERY_MULT, tiCfg.batteryMult);
+        if (tiCfg.condMult) Object.assign(TRADE_IN_COND_MULT, tiCfg.condMult);
+
+        const modelSel = document.getElementById('ti-model');
+        if (modelSel) {
+          const prev = modelSel.value;
+          modelSel.innerHTML = Object.keys(TRADE_IN_BASE)
+            .map(m => `<option value="${m}">iPhone ${m}</option>`).join('');
+          if (TRADE_IN_BASE[prev]) modelSel.value = prev;
+        }
+        updateTradeIn();
+      }
     }
 
     function renderLacrados() {
       const grid = document.getElementById('lacrados-grid');
-      grid.innerHTML = LACRADOS_DATA.map((item) => {
+      const visible = LACRADOS_DATA.filter(x => x.status !== 'Esgotado');
+      grid.innerHTML = visible.map((item) => {
         const activeColor = item.colors[item.selectedColor];
         const installment = Math.round(item.cardPrice / 12);
         const waMsg = `Olá AURA! Estou interessado neste produto novo (lacrado):\n• Produto: ${item.name} (${activeColor.name})\n• Especificação: ${item.spec}\n• Preço à vista (Pix): ${formatBRL(item.pixPrice)}\n• Parcelado: 12x de ${formatBRL(installment)} (Total ${formatBRL(item.cardPrice)})\n• Ref. Interna: ${item.sku}`;
@@ -2065,6 +2114,7 @@
 
       loadLiveInventory();
       updateTradeIn();
+      applyDynamicStoreConfig(null, null);
       renderLacrados();
       renderBag();
     };

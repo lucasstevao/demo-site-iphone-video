@@ -158,6 +158,15 @@
         </div>
       </div>
 
+      <!-- Navegação Principal de Módulos do Painel -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-6 border-b border-white/[0.08]">
+        <button type="button" data-section="seminovos" class="section-nav-btn px-4 py-2.5 rounded-full text-xs font-bold bg-white text-black transition-all shrink-0">📱 Seminovos</button>
+        <button type="button" data-section="lacrados" class="section-nav-btn px-4 py-2.5 rounded-full text-xs font-bold bg-white/[0.06] text-zinc-300 border border-white/10 hover:bg-white/[0.12] transition-all shrink-0">✨ Lacrados (Novos)</button>
+        <button type="button" data-section="tradein" class="section-nav-btn px-4 py-2.5 rounded-full text-xs font-bold bg-white/[0.06] text-zinc-300 border border-white/10 hover:bg-white/[0.12] transition-all shrink-0">🔄 Tabela Trade-In</button>
+      </div>
+
+      <!-- MÓDULO 1: SEMINOVOS -->
+      <div id="section-seminovos">
       <!-- KPIs Rápidos -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
         <div class="panel-card rounded-2xl p-4">
@@ -194,7 +203,139 @@
       <div id="inventory-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <!-- Renderizado via JS -->
       </div>
+      </div><!-- /section-seminovos -->
+
+      <!-- MÓDULO 2: LACRADOS (IPHONES & PRODUTOS NOVOS) -->
+      <div id="section-lacrados" class="hidden">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+          <div class="panel-card rounded-2xl p-4">
+            <span class="text-[11px] text-zinc-400 uppercase tracking-wider">Lacrados Disponíveis</span>
+            <div id="kpi-lac-avail" class="mt-1 text-2xl sm:text-3xl font-bold text-emerald-400">0</div>
+          </div>
+          <div class="panel-card rounded-2xl p-4">
+            <span class="text-[11px] text-zinc-400 uppercase tracking-wider">Esgotados</span>
+            <div id="kpi-lac-out" class="mt-1 text-2xl sm:text-3xl font-bold text-zinc-400">0</div>
+          </div>
+          <div class="panel-card rounded-2xl p-4 col-span-2 flex items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] text-zinc-400 uppercase tracking-wider">Catálogo de Novos</span>
+              <div class="mt-1 text-xs text-zinc-300">Edite preços Pix/12x, cores e disponibilidade em tempo real.</div>
+            </div>
+            <button id="add-lacrado-btn" type="button" class="shrink-0 px-4 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold transition-all shadow-lg shadow-emerald-500/20">
+              + Novo Lacrado
+            </button>
+          </div>
+        </div>
+        <div id="lacrados-admin-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- MÓDULO 3: TABELA TRADE-IN POR LOJA -->
+      <div id="section-tradein" class="hidden space-y-6">
+        <div class="panel-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-400">Precificação da Loja</span>
+            <h2 class="text-lg font-bold text-white mt-0.5">Tabela de Crédito na Troca (Trade-In)</h2>
+            <p class="text-xs text-zinc-400 mt-1">Defina os valores base que sua loja paga por cada modelo e os multiplicadores de bateria/estado. O simulador do site atualiza automaticamente.</p>
+          </div>
+          <button id="save-tradein-btn" type="button" class="shrink-0 px-5 py-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold transition-all shadow-lg shadow-emerald-500/20">
+            Salvar Tabela Trade-In
+          </button>
+        </div>
+
+        <!-- Modelos Base -->
+        <div class="panel-card rounded-3xl p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <h3 class="text-sm font-bold text-white">Valores Base por Modelo (128GB • Bateria 95%+ • Impecável)</h3>
+            <div class="flex items-center gap-2">
+              <input id="ti-new-model-name" type="text" placeholder="Ex: 17 Pro Max" class="w-36 bg-[#18181D] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400" />
+              <input id="ti-new-model-price" type="number" placeholder="R$ 7200" class="w-28 bg-[#18181D] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400" />
+              <button id="ti-add-model-btn" type="button" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors">+ Modelo</button>
+            </div>
+          </div>
+          <div id="ti-models-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- Bônus de Armazenamento e Multiplicadores -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="panel-card rounded-3xl p-5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-300 mb-3">Bônus por Armazenamento (R$)</h3>
+            <div id="ti-storage-grid" class="space-y-2.5"></div>
+          </div>
+          <div class="panel-card rounded-3xl p-5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-300 mb-3">Multiplicador de Bateria (%)</h3>
+            <div id="ti-battery-grid" class="space-y-2.5"></div>
+          </div>
+          <div class="panel-card rounded-3xl p-5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-300 mb-3">Multiplicador Estético (%)</h3>
+            <div id="ti-cond-grid" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
     </main>
+  </div>
+
+  <!-- MODAL: CADASTRAR / EDITAR LACRADO -->
+  <div id="lacrado-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto panel-card rounded-3xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-5">
+        <h2 id="lac-modal-title" class="text-lg font-bold text-white">Novo Lacrado</h2>
+        <button id="close-lac-modal-btn" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs flex items-center justify-center">✕</button>
+      </div>
+      <form id="lac-form" class="space-y-4">
+        <input type="hidden" id="lac-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Nome do Produto</label>
+            <input id="lac-name" type="text" required placeholder="Ex: iPhone 16 Pro Max" class="w-full bg-[#18181D] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Ícone</label>
+            <select id="lac-icon" class="w-full bg-[#18181D] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400">
+              <option value="📱">📱 iPhone</option>
+              <option value="💻">💻 MacBook</option>
+              <option value="⌚">⌚ Watch</option>
+              <option value="🎧">🎧 AirPods</option>
+              <option value="📲">📲 iPad</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">SKU</label>
+            <input id="lac-sku" type="text" required placeholder="AUR-NEW-16PM-256" class="w-full bg-[#18181D] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Status</label>
+            <select id="lac-status" class="w-full bg-[#18181D] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400">
+              <option value="Disponível">Disponível</option>
+              <option value="Esgotado">Esgotado</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1">Especificação Curta</label>
+          <input id="lac-spec" type="text" required placeholder="256 GB • Titânio Grau 5 • Garantia Apple 1 Ano" class="w-full bg-[#18181D] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Preço Pix (R$)</label>
+            <input id="lac-pix" type="number" required min="1" placeholder="8990" class="w-full bg-[#18181D] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Preço Cartão 12x (R$)</label>
+            <input id="lac-card" type="number" required min="1" placeholder="9890" class="w-full bg-[#18181D] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1">Cores disponíveis (separadas por vírgula)</label>
+          <input id="lac-colors" type="text" placeholder="Titânio Preto, Titânio Natural, Titânio Deserto" class="w-full bg-[#18181D] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancel-lac-btn" class="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/15 text-xs font-semibold text-zinc-200">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold">Salvar Lacrado</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- ========================================================================
@@ -1211,7 +1352,265 @@
       }
     });
 
-    window.onload = bootAdmin;
+    /* ========================================================================
+       MÓDULOS ADICIONAIS: LACRADOS (NOVOS) + TABELA TRADE-IN POR LOJA
+       ======================================================================== */
+    const DEFAULT_LACRADOS = [
+      { id: 'lac-1', sku: 'AUR-NEW-18PM-256', name: 'iPhone 18 Pro Max', spec: '256 GB • Titânio Grau 5 • Chip A20 Pro', pixPrice: 9890, cardPrice: 10890, colors: [{ name: 'Burgundy Titanium', hex: '#6E2634' }, { name: 'Black Titanium', hex: '#1C1C1F' }, { name: 'Natural Titanium', hex: '#A8A49B' }, { name: 'Desert Titanium', hex: '#C6A78C' }], icon: '📱', status: 'Disponível' },
+      { id: 'lac-2', sku: 'AUR-NEW-MBA-M4', name: 'MacBook Air M4', spec: '13.6" Liquid Retina • 16 GB RAM • 512 GB SSD', pixPrice: 9490, cardPrice: 10490, colors: [{ name: 'Meia-Noite', hex: '#1E2430' }, { name: 'Estelar', hex: '#DFD7C8' }, { name: 'Cinza-Espacial', hex: '#5E6066' }], icon: '💻', status: 'Disponível' },
+      { id: 'lac-3', sku: 'AUR-NEW-AWU3', name: 'Apple Watch Ultra 3', spec: '49 mm • Titânio • GPS + Cellular', pixPrice: 6890, cardPrice: 7590, colors: [{ name: 'Titânio Preto', hex: '#1F1F23' }, { name: 'Titânio Natural', hex: '#B5B0A6' }], icon: '⌚', status: 'Disponível' },
+      { id: 'lac-4', sku: 'AUR-NEW-APP3', name: 'AirPods Pro 3', spec: 'Cancelamento Ativo 2x • Estojo USB-C MagSafe', pixPrice: 1890, cardPrice: 2090, colors: [{ name: 'Branco', hex: '#F5F5F7' }], icon: '🎧', status: 'Disponível' }
+    ];
+
+    const DEFAULT_TRADEIN = {
+      base: {
+        '16 Pro Max': 6200, '16 Pro': 5400, '15 Pro Max': 4900, '15 Pro': 4200,
+        '15': 3200, '14 Pro Max': 3600, '14 Pro': 3100, '13 Pro': 2500, '13': 2000, '12': 1450
+      },
+      storageBonus: { '128GB': 0, '256GB': 250, '512GB': 500, '1TB': 750 },
+      batteryMult: { '95': 1.0, '90': 0.96, '85': 0.90, '80': 0.82 },
+      condMult: { 'impecavel': 1.0, 'marcas-leves': 0.93, 'detalhes': 0.83 }
+    };
+
+    let lacradosItems = [];
+    let tradeInConfig = JSON.parse(JSON.stringify(DEFAULT_TRADEIN));
+
+    function loadExtraStoreData() {
+      try {
+        const savedLac = JSON.parse(localStorage.getItem('aura_lacrados_v1') || 'null');
+        lacradosItems = Array.isArray(savedLac) && savedLac.length ? savedLac : JSON.parse(JSON.stringify(DEFAULT_LACRADOS));
+      } catch (_) { lacradosItems = JSON.parse(JSON.stringify(DEFAULT_LACRADOS)); }
+      try {
+        const savedTi = JSON.parse(localStorage.getItem('aura_tradein_v1') || 'null');
+        if (savedTi && savedTi.base) tradeInConfig = savedTi;
+      } catch (_) {}
+      renderLacradosAdmin();
+      renderTradeInAdmin();
+    }
+
+    function persistLacradosLocal() {
+      localStorage.setItem('aura_lacrados_v1', JSON.stringify(lacradosItems));
+    }
+
+    function persistTradeInLocal() {
+      localStorage.setItem('aura_tradein_v1', JSON.stringify(tradeInConfig));
+    }
+
+    // Troca de módulos (Seminovos / Lacrados / Trade-In)
+    document.querySelectorAll('.section-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const sec = btn.dataset.section;
+        document.querySelectorAll('.section-nav-btn').forEach(b => {
+          const active = b.dataset.section === sec;
+          b.className = active
+            ? 'section-nav-btn px-4 py-2.5 rounded-full text-xs font-bold bg-white text-black transition-all shrink-0'
+            : 'section-nav-btn px-4 py-2.5 rounded-full text-xs font-bold bg-white/[0.06] text-zinc-300 border border-white/10 hover:bg-white/[0.12] transition-all shrink-0';
+        });
+        document.getElementById('section-seminovos').classList.toggle('hidden', sec !== 'seminovos');
+        document.getElementById('section-lacrados').classList.toggle('hidden', sec !== 'lacrados');
+        document.getElementById('section-tradein').classList.toggle('hidden', sec !== 'tradein');
+      });
+    });
+
+    function renderLacradosAdmin() {
+      const avail = lacradosItems.filter(x => x.status !== 'Esgotado').length;
+      const out = lacradosItems.length - avail;
+      const elA = document.getElementById('kpi-lac-avail');
+      const elO = document.getElementById('kpi-lac-out');
+      if (elA) elA.textContent = avail;
+      if (elO) elO.textContent = out;
+
+      const grid = document.getElementById('lacrados-admin-list');
+      if (!grid) return;
+      grid.innerHTML = lacradosItems.map(item => {
+        const isAvail = item.status !== 'Esgotado';
+        const colorNames = (item.colors || []).map(c => c.name || c).join(', ');
+        return `
+          <div class="panel-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-[11px] font-mono text-zinc-400">${item.icon || '📱'} ${item.sku}</span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${isAvail ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-zinc-500/15 text-zinc-400 border border-zinc-500/30'}">${item.status || 'Disponível'}</span>
+              </div>
+              <h3 class="text-base font-bold text-white">${item.name}</h3>
+              <p class="text-xs text-zinc-400 mt-1">${item.spec}</p>
+              ${colorNames ? `<p class="text-[11px] text-zinc-500 mt-2">Cores: ${colorNames}</p>` : ''}
+            </div>
+            <div class="pt-3 border-t border-white/[0.06]">
+              <div class="flex items-baseline justify-between mb-3">
+                <div>
+                  <span class="text-[10px] uppercase text-zinc-500 block">Pix</span>
+                  <span class="text-lg font-bold text-white">${formatBRL(item.pixPrice)}</span>
+                </div>
+                <div class="text-right">
+                  <span class="text-[10px] uppercase text-zinc-500 block">Cartão 12x</span>
+                  <span class="text-sm font-semibold text-zinc-300">${formatBRL(item.cardPrice)}</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="openEditLacrado('${item.id}')" class="flex-1 py-2 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] text-xs font-semibold text-white transition-colors">Editar</button>
+                <button type="button" onclick="toggleLacradoStatus('${item.id}')" class="px-3 py-2 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] text-xs font-semibold text-zinc-300 transition-colors">${isAvail ? 'Esgotar' : 'Ativar'}</button>
+                <button type="button" onclick="deleteLacrado('${item.id}')" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-xs font-semibold text-rose-300 transition-colors">Excluir</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    const lacModal = document.getElementById('lacrado-modal');
+    function openLacModal(item = null) {
+      document.getElementById('lac-modal-title').textContent = item ? 'Editar Lacrado' : 'Novo Lacrado';
+      document.getElementById('lac-id').value = item ? item.id : '';
+      document.getElementById('lac-name').value = item ? item.name : '';
+      document.getElementById('lac-icon').value = item ? (item.icon || '📱') : '📱';
+      document.getElementById('lac-sku').value = item ? item.sku : '';
+      document.getElementById('lac-status').value = item ? (item.status || 'Disponível') : 'Disponível';
+      document.getElementById('lac-spec').value = item ? item.spec : '';
+      document.getElementById('lac-pix').value = item ? item.pixPrice : '';
+      document.getElementById('lac-card').value = item ? item.cardPrice : '';
+      document.getElementById('lac-colors').value = item && item.colors ? item.colors.map(c => c.name || c).join(', ') : 'Titânio Preto, Titânio Natural';
+      lacModal.classList.remove('hidden');
+      lacModal.classList.add('flex');
+    }
+    function closeLacModal() {
+      lacModal.classList.add('hidden');
+      lacModal.classList.remove('flex');
+    }
+    window.openEditLacrado = (id) => {
+      const found = lacradosItems.find(x => x.id === id);
+      if (found) openLacModal(found);
+    };
+    window.toggleLacradoStatus = async (id) => {
+      const found = lacradosItems.find(x => x.id === id);
+      if (!found) return;
+      found.status = found.status === 'Esgotado' ? 'Disponível' : 'Esgotado';
+      persistLacradosLocal();
+      renderLacradosAdmin();
+      showToast(`Status alterado para ${found.status}`);
+      if (!IS_DEMO_MODE && sessionToken) {
+        try { await apiPost({ action: 'toggle_lacrado_status', token: sessionToken, id, status: found.status }); } catch (_) {}
+      }
+    };
+    window.deleteLacrado = async (id) => {
+      lacradosItems = lacradosItems.filter(x => x.id !== id);
+      persistLacradosLocal();
+      renderLacradosAdmin();
+      showToast('Produto lacrado removido.');
+      if (!IS_DEMO_MODE && sessionToken) {
+        try { await apiPost({ action: 'delete_lacrado', token: sessionToken, id }); } catch (_) {}
+      }
+    };
+
+    document.getElementById('add-lacrado-btn')?.addEventListener('click', () => openLacModal(null));
+    document.getElementById('close-lac-modal-btn')?.addEventListener('click', closeLacModal);
+    document.getElementById('cancel-lac-btn')?.addEventListener('click', closeLacModal);
+    document.getElementById('lac-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('lac-id').value || ('lac-' + Date.now());
+      const colorStr = document.getElementById('lac-colors').value || 'Preto';
+      const colors = colorStr.split(',').map(s => s.trim()).filter(Boolean).map(name => ({ name, hex: '#27272a' }));
+      const item = {
+        id,
+        name: document.getElementById('lac-name').value.trim(),
+        icon: document.getElementById('lac-icon').value,
+        sku: document.getElementById('lac-sku').value.trim(),
+        status: document.getElementById('lac-status').value,
+        spec: document.getElementById('lac-spec').value.trim(),
+        pixPrice: Number(document.getElementById('lac-pix').value) || 0,
+        cardPrice: Number(document.getElementById('lac-card').value) || 0,
+        colors: colors.length ? colors : [{ name: 'Padrão', hex: '#27272a' }]
+      };
+      const idx = lacradosItems.findIndex(x => x.id === id);
+      if (idx >= 0) lacradosItems[idx] = item; else lacradosItems.unshift(item);
+      persistLacradosLocal();
+      renderLacradosAdmin();
+      closeLacModal();
+      showToast('Lacrado salvo com sucesso!');
+      if (!IS_DEMO_MODE && sessionToken) {
+        try { await apiPost({ action: 'save_lacrado', token: sessionToken, item }); } catch (_) {}
+      }
+    });
+
+    // === RENDERIZAÇÃO DA TABELA TRADE-IN ===
+    function renderTradeInAdmin() {
+      const mGrid = document.getElementById('ti-models-grid');
+      if (mGrid) {
+        mGrid.innerHTML = Object.entries(tradeInConfig.base).map(([model, val]) => `
+          <div class="flex items-center justify-between gap-2 bg-[#18181D] border border-white/10 rounded-xl px-3.5 py-2.5">
+            <span class="text-xs font-semibold text-white">iPhone ${model}</span>
+            <div class="flex items-center gap-2">
+              <input type="number" data-ti-model="${model}" value="${val}" class="ti-model-input w-24 bg-black/50 border border-white/10 rounded-lg px-2.5 py-1 text-xs text-emerald-300 font-semibold text-right focus:outline-none focus:border-emerald-400" />
+              <button type="button" onclick="removeTradeInModel('${model}')" class="text-zinc-500 hover:text-rose-400 text-xs px-1" title="Remover">✕</button>
+            </div>
+          </div>`).join('');
+      }
+      const sGrid = document.getElementById('ti-storage-grid');
+      if (sGrid) {
+        sGrid.innerHTML = Object.entries(tradeInConfig.storageBonus).map(([k, v]) => `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs text-zinc-300">${k}</span>
+            <input type="number" data-ti-storage="${k}" value="${v}" class="ti-storage-input w-24 bg-[#18181D] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white text-right" />
+          </div>`).join('');
+      }
+      const bLabels = { '95': '95% a 100%', '90': '90% a 94%', '85': '85% a 89%', '80': '80% a 84%' };
+      const bGrid = document.getElementById('ti-battery-grid');
+      if (bGrid) {
+        bGrid.innerHTML = Object.entries(tradeInConfig.batteryMult).map(([k, v]) => `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs text-zinc-300">${bLabels[k] || k}</span>
+            <input type="number" data-ti-bat="${k}" value="${Math.round(v * 100)}" min="10" max="100" class="ti-bat-input w-20 bg-[#18181D] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white text-right" />
+          </div>`).join('');
+      }
+      const cLabels = { 'impecavel': 'Impecável', 'marcas-leves': 'Marcas leves', 'detalhes': 'Detalhes visíveis' };
+      const cGrid = document.getElementById('ti-cond-grid');
+      if (cGrid) {
+        cGrid.innerHTML = Object.entries(tradeInConfig.condMult).map(([k, v]) => `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs text-zinc-300">${cLabels[k] || k}</span>
+            <input type="number" data-ti-cond="${k}" value="${Math.round(v * 100)}" min="10" max="100" class="ti-cond-input w-20 bg-[#18181D] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white text-right" />
+          </div>`).join('');
+      }
+    }
+
+    window.removeTradeInModel = (model) => {
+      delete tradeInConfig.base[model];
+      renderTradeInAdmin();
+    };
+
+    document.getElementById('ti-add-model-btn')?.addEventListener('click', () => {
+      const name = document.getElementById('ti-new-model-name').value.trim();
+      const price = Number(document.getElementById('ti-new-model-price').value) || 0;
+      if (!name || price <= 0) { showToast('Informe o modelo e o valor base.'); return; }
+      tradeInConfig.base[name] = price;
+      document.getElementById('ti-new-model-name').value = '';
+      document.getElementById('ti-new-model-price').value = '';
+      renderTradeInAdmin();
+    });
+
+    document.getElementById('save-tradein-btn')?.addEventListener('click', async () => {
+      document.querySelectorAll('.ti-model-input').forEach(inp => {
+        tradeInConfig.base[inp.dataset.tiModel] = Number(inp.value) || 0;
+      });
+      document.querySelectorAll('.ti-storage-input').forEach(inp => {
+        tradeInConfig.storageBonus[inp.dataset.tiStorage] = Number(inp.value) || 0;
+      });
+      document.querySelectorAll('.ti-bat-input').forEach(inp => {
+        tradeInConfig.batteryMult[inp.dataset.tiBat] = (Number(inp.value) || 100) / 100;
+      });
+      document.querySelectorAll('.ti-cond-input').forEach(inp => {
+        tradeInConfig.condMult[inp.dataset.tiCond] = (Number(inp.value) || 100) / 100;
+      });
+      persistTradeInLocal();
+      showToast('Tabela Trade-In salva e sincronizada com o site!');
+      if (!IS_DEMO_MODE && sessionToken) {
+        try { await apiPost({ action: 'save_tradein_config', token: sessionToken, config: tradeInConfig }); } catch (_) {}
+      }
+    });
+
+    window.onload = () => {
+      loadExtraStoreData();
+      bootAdmin();
+    };
   </script>
 </body>
 </html>
